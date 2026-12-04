@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Ilustrasi armada di area parkir">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a9aa6"/>
+      <stop offset=".45" stop-color="#b8b6bf"/>
+      <stop offset=".72" stop-color="#cfcbd0"/>
+      <stop offset="1" stop-color="#d9d5d6"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8e8b8a"/>
+      <stop offset=".5" stop-color="#a5a29f"/>
+      <stop offset="1" stop-color="#b6b2ad"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3f45"/>
+      <stop offset=".55" stop-color="#22262b"/>
+      <stop offset="1" stop-color="#12151a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5d6b78"/>
+      <stop offset=".5" stop-color="#39434e"/>
+      <stop offset="1" stop-color="#232a33"/>
+    </linearGradient>
+    <radialGradient id="cloud" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur1"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="blur2"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <g filter="url(#blur1)" opacity=".85">
+    <ellipse cx="150" cy="90" rx="190" ry="70" fill="url(#cloud)"/>
+    <ellipse cx="470" cy="60" rx="240" ry="80" fill="url(#cloud)"/>
+    <ellipse cx="700" cy="120" rx="170" ry="64" fill="url(#cloud)"/>
+    <ellipse cx="330" cy="190" rx="230" ry="60" fill="url(#cloud)"/>
+  </g>
+
+  <rect y="352" width="800" height="248" fill="url(#ground)"/>
+  <g opacity=".35" stroke="#7d7a78" stroke-width="1">
+    <path d="M0 402h800M0 470h800M0 546h800"/>
+  </g>
+  <path d="M398 352h8l46 248h-10z" fill="#d8c26a" opacity=".8"/>
+  <g opacity=".45" fill="#6f6c6a">
+    <rect x="24" y="300" width="120" height="52"/>
+    <rect x="660" y="296" width="128" height="56"/>
+  </g>
+
+  <!-- lamp posts -->
+  <g stroke="#8f8f93" stroke-width="3" fill="none" opacity=".8">
+    <path d="M108 352V196M108 196h34M142 196v-12"/>
+    <path d="M690 352V196M690 196h-34M656 196v-12"/>
+  </g>
+  <circle cx="142" cy="181" r="7" fill="#e8e4d8" opacity=".85"/>
+  <circle cx="656" cy="181" r="7" fill="#e8e4d8" opacity=".85"/>
+
+  <!-- car shadow -->
+  <ellipse cx="400" cy="492" rx="300" ry="40" fill="#3c3a39" opacity=".45" filter="url(#blur2)"/>
+
+  <!-- car: front view -->
+  <g transform="translate(400 470) scale(1.62) translate(-400 -470)">
+    <path d="M250 452c0-26 6-44 20-56l34-30c10-9 22-13 38-13h116c16 0 28 4 38 13l34 30c14 12 20 30 20 56v18c0 8-5 12-13 12H263c-8 0-13-4-13-12z" fill="url(#body)"/>
+    <path d="M300 372l26-24c8-7 18-10 32-10h84c14 0 24 3 32 10l26 24z" fill="url(#glass)"/>
+    <path d="M316 366l22-20c6-5 14-8 24-8h76c10 0 18 3 24 8l22 20z" fill="#8fa2b2" opacity=".22"/>
+    <rect x="252" y="404" width="296" height="16" rx="8" fill="#0d1014" opacity=".85"/>
+    <rect x="262" y="424" width="276" height="30" rx="6" fill="#15181d"/>
+    <g stroke="#3f444b" stroke-width="2" opacity=".9">
+      <path d="M272 432h256M272 440h256M272 448h256"/>
+    </g>
+    <rect x="356" y="404" width="88" height="16" rx="4" fill="#0a0c0f"/>
+    <g fill="#e7e2cf" opacity=".9">
+      <rect x="268" y="404" width="34" height="12" rx="5"/>
+      <rect x="498" y="404" width="34" height="12" rx="5"/>
+    </g>
+    <g fill="#1b1e22">
+      <path d="M252 396c14-8 34-12 58-12l-4 22h-56z"/>
+      <path d="M548 396c-14-8-34-12-58-12l4 22h56z"/>
+    </g>
+    <g fill="#cfd6dd" opacity=".5">
+      <circle cx="296" cy="430" r="10"/>
+      <circle cx="504" cy="430" r="10"/>
+    </g>
+    <path d="M250 470h300v6c0 6-4 9-11 9H261c-7 0-11-3-11-9z" fill="#0b0d10"/>
+    <g fill="#0c0e11">
+      <rect x="288" y="470" width="66" height="18" rx="6"/>
+      <rect x="446" y="470" width="66" height="18" rx="6"/>
+    </g>
+    <path d="M300 372h200" stroke="#6e7681" stroke-width="1.5" opacity=".5"/>
+    <path d="M338 348c22-6 102-6 124 0" stroke="#9aa3ad" stroke-width="3" opacity=".35" fill="none"/>
+  </g>
+</svg>

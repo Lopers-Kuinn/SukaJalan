@@ -13,6 +13,7 @@ type Filter = 'Semua' | VerificationStatus;
 
 export default function AdminRentersPage() {
   const { state, reviewRenter } = useStore();
+  const readOnly = state.session?.role === 'owner';
   const [filter, setFilter] = useState<Filter>('Semua');
   const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -101,9 +102,9 @@ export default function AdminRentersPage() {
                   key={item}
                   type="button"
                   onClick={() => setFilter(item)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition ${filter === item ? 'bg-brand-700 text-white' : 'border border-line bg-white text-ink hover:border-brand-700/40'}`}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-[50%] px-2.5 py-1.5 text-[11px] font-bold transition ${filter === item ? 'bg-brand-700 text-white' : 'border border-line bg-white text-ink hover:border-brand-700/40'}`}
                 >
-                  {item} <span className={`rounded-full px-1.5 text-[9px] ${filter === item ? 'bg-white/20' : 'bg-surface text-muted'}`}>{count}</span>
+                  {item} <span className={`rounded-[50%] px-1.5 text-[9px] ${filter === item ? 'bg-white/20' : 'bg-surface text-muted'}`}>{count}</span>
                 </button>
               );
             })}
@@ -124,7 +125,7 @@ export default function AdminRentersPage() {
               return (
                 <li key={renter.id}>
                   <div className="flex flex-wrap items-start gap-3 px-4 py-4 lg:px-5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-700 text-[12px] font-bold text-white">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[50%] bg-brand-700 text-[12px] font-bold text-white">
                       {renter.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -159,7 +160,7 @@ export default function AdminRentersPage() {
                         </Link>
                       )}
                       <button type="button" onClick={() => open(renter)} className="inline-flex h-8 items-center justify-center gap-1 rounded-[7px] bg-brand-700 px-3 text-[10px] font-bold text-white hover:bg-brand-800">
-                        <Icon name="id-card" size={12} /> {expanded ? 'Tutup' : 'Verifikasi'}
+                        <Icon name="id-card" size={12} /> {expanded ? 'Tutup' : readOnly ? 'Lihat' : 'Verifikasi'}
                       </button>
                     </div>
                   </div>
@@ -169,20 +170,21 @@ export default function AdminRentersPage() {
                       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-[.1em] text-muted">Keputusan verifikasi</p>
+                          {readOnly && <p className="mt-1 text-[10px] text-muted">Owner hanya dapat melihat keputusan verifikasi.</p>}
                           <div className="mt-2 flex flex-wrap gap-1.5">
-                            <button type="button" onClick={() => submit(renter, 'Disetujui')} className="inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#2e7d32] px-3 text-[11px] font-bold text-white hover:brightness-95">
+                            <button type="button" disabled={readOnly} onClick={() => submit(renter, 'Disetujui')} className={`inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#2e7d32] px-3 text-[11px] font-bold text-white hover:brightness-95 ${readOnly ? 'cursor-not-allowed opacity-40' : ''}`}>
                               <Icon name="check" size={12} /> Setujui
                             </button>
-                            <button type="button" onClick={() => submit(renter, 'Perlu Perbaikan')} className="inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#ef6c00] px-3 text-[11px] font-bold text-white hover:brightness-95">
+                            <button type="button" disabled={readOnly} onClick={() => submit(renter, 'Perlu Perbaikan')} className={`inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#ef6c00] px-3 text-[11px] font-bold text-white hover:brightness-95 ${readOnly ? 'cursor-not-allowed opacity-40' : ''}`}>
                               <Icon name="alert" size={12} /> Perlu perbaikan
                             </button>
-                            <button type="button" onClick={() => submit(renter, 'Ditolak')} className="inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#c62828] px-3 text-[11px] font-bold text-white hover:brightness-95">
+                            <button type="button" disabled={readOnly} onClick={() => submit(renter, 'Ditolak')} className={`inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#c62828] px-3 text-[11px] font-bold text-white hover:brightness-95 ${readOnly ? 'cursor-not-allowed opacity-40' : ''}`}>
                               <Icon name="x" size={12} /> Tolak
                             </button>
                           </div>
                           <label className="mt-3 block">
                             <span className="mb-1 block text-[10px] font-bold uppercase tracking-[.08em] text-muted">Catatan untuk penyewa</span>
-                            <textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Contoh: foto SIM terpotong, mohon unggah ulang seluruh halaman." className="min-h-[64px] w-full rounded-[7px] border border-line bg-white px-2.5 py-2 text-[12px] focus:border-brand-700 focus:outline-none" />
+                            <textarea value={note} disabled={readOnly} onChange={(event) => setNote(event.target.value)} placeholder="Contoh: foto SIM terpotong, mohon unggah ulang seluruh halaman." className="min-h-[64px] w-full rounded-[7px] border border-line bg-white px-2.5 py-2 text-[12px] focus:border-brand-700 focus:outline-none disabled:bg-surface disabled:text-muted" />
                           </label>
                           <p className="mt-1 text-[10px] text-muted">Catatan wajib untuk Perlu Perbaikan dan Ditolak. Penyewa melihat catatan ini pada halaman booking.</p>
                         </div>

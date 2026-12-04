@@ -158,7 +158,7 @@ export function SuccessClient() {
           <div className="mb-6 rounded-[14px] border border-[#c8e6c9] bg-[#f1f9f2] p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#e8f5e9] text-[#2e7d32]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[50%] bg-[#e8f5e9] text-[#2e7d32]">
                   <Icon name="check-circle" size={24} />
                 </span>
                 <div>
@@ -189,7 +189,7 @@ export function SuccessClient() {
               const current = index === activeStep;
               return (
                 <li key={label} className={`flex items-center gap-2.5 rounded-[10px] border px-3.5 py-3 ${done ? 'border-[#c8e6c9] bg-[#f4fbf5]' : current ? 'border-[#bbdefb] bg-[#eef7ff]' : 'border-line-soft bg-white'}`}>
-                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${done ? 'bg-[#43a047] text-white' : current ? 'bg-brand-700 text-white' : 'bg-surface text-muted'}`}>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[50%] ${done ? 'bg-[#43a047] text-white' : current ? 'bg-brand-700 text-white' : 'bg-surface text-muted'}`}>
                     <Icon name={icon as 'check-circle'} size={16} />
                   </span>
                   <span>
@@ -207,13 +207,13 @@ export function SuccessClient() {
               <section className="card-surface overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-4">
                   <h2 className="text-[16px] font-extrabold text-ink">Detail booking</h2>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${booking.status === 'Menunggu Pembayaran' ? 'bg-[#fff8e1] text-[#b26a00]' : 'bg-[#e3f2fd] text-[#1565c0]'}`}>
+                  <span className={`inline-flex items-center gap-1.5 rounded-[50%] px-2.5 py-1 text-[11px] font-bold ${booking.status === 'Menunggu Pembayaran' ? 'bg-[#fff8e1] text-[#b26a00]' : 'bg-[#e3f2fd] text-[#1565c0]'}`}>
                     {booking.status}
                   </span>
                 </div>
                 <div className="grid gap-5 px-5 py-4 sm:grid-cols-2">
                   <Detail label="Unit" value={car ? `${car.name} · ${car.plate}` : '—'} />
-                  <Detail label="Jenis sewa" value={booking.rentalType} />
+                  <Detail label="Layanan" value={booking.service || booking.rentalType} />
                   <Detail label="Jadwal" value={`${formatDate(booking.startDate)} ${booking.startTime} → ${formatDate(booking.endDate)} ${booking.endTime}`} />
                   <Detail label="Durasi" value={`${booking.days} hari`} />
                   <Detail label="Penjemputan" value={booking.pickup} />
@@ -241,7 +241,7 @@ export function SuccessClient() {
                       DP yang harus dibayar {formatIDR(dpRemaining)} · sisa tagihan {formatIDR(outstanding)}.
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${paid >= booking.dpAmount ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#fff8e1] text-[#b26a00]'}`}>
+                  <span className={`rounded-[50%] px-2.5 py-1 text-[11px] font-bold ${paid >= booking.dpAmount ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#fff8e1] text-[#b26a00]'}`}>
                     {paid >= booking.dpAmount ? 'DP terpenuhi' : 'DP belum terpenuhi'}
                   </span>
                 </div>
@@ -299,7 +299,7 @@ export function SuccessClient() {
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-[.1em] text-muted">Transfer ke rekening</p>
                             <p className="mt-1 text-[15px] font-extrabold text-ink">BCA · 1234567890</p>
-                            <p className="text-[12px] text-muted">a.n. PT Suka Jalan RentCar</p>
+                            <p className="text-[12px] text-muted">a.n. CV. Suka Jalan Indonesia</p>
                           </div>
                           <button type="button" onClick={() => copy('1234567890', 'rek')} className="inline-flex items-center gap-1.5 rounded-[7px] border border-line bg-white px-3 py-2 text-[11px] font-bold text-brand-700">
                             <Icon name={copied === 'rek' ? 'check' : 'copy'} size={13} /> {copied === 'rek' ? 'Tersalin' : 'Salin'}
@@ -309,7 +309,7 @@ export function SuccessClient() {
                       </div>
                     ) : (
                       <div className="mt-4 flex flex-col items-center gap-2 rounded-[10px] border border-line-soft bg-surface p-4 text-center">
-                        <div className="grid h-32 w-32 grid-cols-7 gap-0.5 rounded-[6px] bg-white p-2 shadow-soft" aria-label="Simulasi QRIS">
+                        <div className="grid h-32 w-32 grid-cols-7 gap-0.5 rounded-[6px] bg-white p-2 sh-soft" aria-label="Simulasi QRIS">
                           {Array.from({ length: 49 }).map((_, index) => {
                             const on = [0, 1, 2, 3, 4, 5, 6, 7, 13, 14, 16, 20, 21, 23, 27, 28, 29, 30, 31, 33, 35, 36, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 9, 11, 18, 25, 32, 39].includes(index);
                             return <span key={index} className={on ? 'rounded-[1px] bg-[#111]' : 'rounded-[1px] bg-white'} />;
@@ -325,7 +325,7 @@ export function SuccessClient() {
                         {method === 'Transfer Bank' ? 'Bukti transfer (wajib)' : 'Bukti tangkapan QRIS (opsional)'}
                       </span>
                       <label className="flex cursor-pointer items-center gap-3 rounded-[9px] border border-dashed border-line bg-white px-3.5 py-3 transition hover:border-brand-700/50 hover:bg-sky/30">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-brand-700">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[50%] bg-surface text-brand-700">
                           <Icon name="upload" size={17} />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -405,7 +405,7 @@ export function SuccessClient() {
 
               <div className="card-surface p-5">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e8f5e9] text-[#2e7d32]"><Icon name="whatsapp" size={17} /></span>
+                  <span className="grid h-8 w-8 place-items-center rounded-[50%] bg-[#e8f5e9] text-[#2e7d32]"><Icon name="whatsapp" size={17} /></span>
                   <div>
                     <p className="text-[13px] font-bold text-ink">Konfirmasi via WhatsApp</p>
                     <p className="text-[10px] text-muted">Kirim ringkasan otomatis ke admin</p>

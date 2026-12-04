@@ -58,7 +58,7 @@ export function AdminShell({
     return (
       <div className="grid min-h-screen place-items-center bg-surface p-4">
         <div className="card-surface w-full max-w-[440px] p-7 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sky text-brand-700">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-[50%] bg-sky text-brand-700">
             <Icon name="lock" size={26} />
           </span>
           <h1 className="mt-4 text-[21px] font-extrabold text-ink">Akses terbatas</h1>
@@ -87,7 +87,7 @@ export function AdminShell({
           </span>
           <span className="leading-none">
             <span className="block text-[16px] font-extrabold tracking-[-0.02em] text-brand-900">Suka Jalan</span>
-            <span className="mt-1 block text-[8px] font-bold uppercase tracking-[.18em] text-muted">Operations</span>
+            <span className="mt-1 block text-[8px] font-bold uppercase tracking-[.18em] text-muted">Rentcar &amp; Travel</span>
           </span>
         </Link>
       </div>
@@ -106,7 +106,7 @@ export function AdminShell({
             >
               <Icon name={item.icon} size={17} className={active(item.href, item.exact) ? 'text-brand-700' : 'text-muted'} />
               <span className="flex-1">{item.label}</span>
-              {badge > 0 && <span className="rounded-full bg-orange px-1.5 py-0.5 text-[9px] font-bold text-white">{badge}</span>}
+              {badge > 0 && <span className="rounded-[50%] bg-orange px-1.5 py-0.5 text-[9px] font-bold text-white">{badge}</span>}
             </Link>
           );
         })}
@@ -122,7 +122,7 @@ export function AdminShell({
       <div className="border-t border-line-soft p-3">
         <div className="rounded-[9px] bg-surface p-3">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-700 text-[11px] font-bold text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-[50%] bg-brand-700 text-[11px] font-bold text-white">
               {session?.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
             </span>
             <div className="min-w-0 flex-1">
@@ -152,11 +152,11 @@ export function AdminShell({
               </Link>
             </div>
             <div className="hidden items-center gap-2 text-[12px] text-muted lg:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#43a047]" />
+              <span className="h-1.5 w-1.5 rounded-[50%] bg-[#43a047]" />
               Data demo tersimpan di browser ini
             </div>
             <div className="flex items-center gap-2">
-              <span className={`hidden items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] sm:inline-flex ${session?.role === 'owner' ? 'bg-[#f3e5f5] text-[#6a1b9a]' : 'bg-sky text-brand-700'}`}>
+              <span className={`hidden items-center gap-1 rounded-[50%] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] sm:inline-flex ${session?.role === 'owner' ? 'bg-[#f3e5f5] text-[#6a1b9a]' : 'bg-sky text-brand-700'}`}>
                 <Icon name={session?.role === 'owner' ? 'shield' : 'user'} size={12} /> {session?.role}
               </span>
               <Link href="/" className="grid h-8 w-8 place-items-center rounded-[7px] border border-line text-muted hover:text-brand-700" aria-label="Lihat situs">
@@ -179,7 +179,7 @@ export function AdminShell({
                   }`}
                 >
                   <Icon name={item.icon} size={14} /> {item.label}
-                  {badge > 0 && <span className="rounded-full bg-orange px-1.5 text-[9px] font-bold text-white">{badge}</span>}
+                  {badge > 0 && <span className="rounded-[50%] bg-orange px-1.5 text-[9px] font-bold text-white">{badge}</span>}
                 </Link>
               );
             })}

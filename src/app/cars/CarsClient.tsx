@@ -44,7 +44,9 @@ export function CarsClient() {
   }, []);
 
   const counts = useMemo(() => {
-    return Object.fromEntries(categories.map((cat) => [cat, cat === 'Semua' ? state.cars.length : state.cars.filter((car) => car.category === cat).length]));
+    return Object.fromEntries(
+      categories.map((cat) => [cat, cat === 'Semua' ? state.cars.length : state.cars.filter((car) => car.category === cat).length]),
+    );
   }, [state.cars]);
 
   const bookedIds = useMemo(() => {
@@ -87,30 +89,37 @@ export function CarsClient() {
     <PublicShell>
       <PageBanner title="Daftar Armada" subtitle="Temukan mobil terbaik untuk perjalanan Anda">
         {dates.mulai && dates.selesai && (
-          <div className="mx-auto mt-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[12px] text-white/85 backdrop-blur">
+          <div className="mx-auto mt-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-[50%] border border-white/15 bg-white/10 px-3.5 py-1.5 text-[12px] text-white/85 backdrop-blur">
             <Icon name="calendar" size={14} /> Ketersediaan {dates.mulai} s/d {dates.selesai}
-            <button onClick={() => setDates({ mulai: '', selesai: '' })} className="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold hover:bg-white/25">Hapus</button>
+            <button
+              onClick={() => setDates({ mulai: '', selesai: '' })}
+              className="ml-1 rounded-[50%] bg-white/15 px-2 py-0.5 text-[11px] font-semibold hover:bg-white/25"
+            >
+              Hapus
+            </button>
           </div>
         )}
       </PageBanner>
 
-      <section className="py-12">
+      <div className="pb-[105px] pt-[50px] md:pb-[128px] lg:pb-[112px]">
         <div className="container-site">
-          <div className="grid gap-6 lg:grid-cols-[306px_minmax(0,1fr)]">
+          <div className="grid gap-6 lg:grid-cols-[306px_minmax(0,1fr)] lg:gap-[27px]">
             <aside>
               <form
                 onSubmit={(e) => e.preventDefault()}
                 method="get"
                 action="/cars"
-                className="rounded-[14px] border border-[#e3e8f0] bg-white p-5 shadow-card lg:sticky lg:top-[80px]"
+                className="rounded-[14px] border border-[#eef2f7] bg-white p-5 sh-card lg:sticky lg:top-[86px]"
                 aria-label="Filter armada"
               >
-                <h3 className="mb-3.5 flex items-center gap-2 border-b-2 border-sky pb-2.5 text-[16px] font-bold text-brand-900">
-                  <Icon name="filter" size={15} /> Filter
-                </h3>
+                <div className="mb-[14px] flex items-center gap-2 border-b-2 border-sky pb-[10px] text-[17px] font-bold leading-[1.2] text-brand-900">
+                  <Icon name="filter" size={16} /> Filter
+                </div>
 
                 <div className="mb-[18px]">
-                  <label htmlFor="filter-q" className="mb-1.5 block text-[13px] font-semibold text-ink">Cari Mobil</label>
+                  <label htmlFor="filter-q" className="mb-[6px] block text-[13px] font-semibold leading-[1.3] text-ink">
+                    Cari Mobil
+                  </label>
                   <input
                     id="filter-q"
                     name="q"
@@ -122,7 +131,9 @@ export function CarsClient() {
                 </div>
 
                 <div className="mb-[18px]">
-                  <label htmlFor="filter-kategori" className="mb-1.5 block text-[13px] font-semibold text-ink">Kategori</label>
+                  <label htmlFor="filter-kategori" className="mb-[6px] block text-[13px] font-semibold leading-[1.3] text-ink">
+                    Kategori
+                  </label>
                   <select
                     id="filter-kategori"
                     name="kategori"
@@ -131,13 +142,18 @@ export function CarsClient() {
                     className="h-[31px] w-full rounded-[6px] border border-[#dee2e6] px-2 text-[14px] text-[#212529] focus:border-brand-700 focus:outline-none"
                   >
                     {categories.map((cat) => (
-                      <option key={cat} value={cat}>{cat}{cat !== 'Semua' ? ` (${counts[cat]})` : ''}</option>
+                      <option key={cat} value={cat}>
+                        {cat}
+                        {cat !== 'Semua' ? ` (${counts[cat]})` : ''}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="mb-[18px]">
-                  <label htmlFor="filter-transmisi" className="mb-1.5 block text-[13px] font-semibold text-ink">Transmisi</label>
+                  <label htmlFor="filter-transmisi" className="mb-[6px] block text-[13px] font-semibold leading-[1.3] text-ink">
+                    Transmisi
+                  </label>
                   <select
                     id="filter-transmisi"
                     name="transmisi"
@@ -145,12 +161,16 @@ export function CarsClient() {
                     onChange={(e) => setTransmission(e.target.value)}
                     className="h-[31px] w-full rounded-[6px] border border-[#dee2e6] px-2 text-[14px] text-[#212529] focus:border-brand-700 focus:outline-none"
                   >
-                    {transmissions.map((item) => <option key={item}>{item}</option>)}
+                    {transmissions.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="mb-[18px]">
-                  <label htmlFor="filter-kapasitas" className="mb-1.5 block text-[13px] font-semibold text-ink">Kapasitas Minimal</label>
+                  <label htmlFor="filter-kapasitas" className="mb-[6px] block text-[13px] font-semibold leading-[1.3] text-ink">
+                    Kapasitas Minimal
+                  </label>
                   <select
                     id="filter-kapasitas"
                     name="kapasitas_min"
@@ -158,12 +178,18 @@ export function CarsClient() {
                     onChange={(e) => setMinSeats(Number(e.target.value))}
                     className="h-[31px] w-full rounded-[6px] border border-[#dee2e6] px-2 text-[14px] text-[#212529] focus:border-brand-700 focus:outline-none"
                   >
-                    {capacities.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    {capacities.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="mb-[18px]">
-                  <label htmlFor="filter-harga" className="mb-1.5 block text-[13px] font-semibold text-ink">Harga Maksimal (per hari)</label>
+                  <label htmlFor="filter-harga" className="mb-[6px] block text-[13px] font-semibold leading-[1.3] text-ink">
+                    Harga Maksimal (per hari)
+                  </label>
                   <input
                     id="filter-harga"
                     name="harga_max"
@@ -177,20 +203,31 @@ export function CarsClient() {
                   />
                 </div>
 
-                <button type="submit" className="flex h-[31px] w-full items-center justify-center gap-1.5 rounded-[6px] bg-[#0d6efd] px-3 text-[14px] font-normal text-white transition hover:bg-[#0b5ed7]">
+                <button
+                  type="submit"
+                  className="flex h-[31px] w-full items-center justify-center gap-[6px] rounded-[6px] bg-[#0d6efd] px-3 text-[14px] font-normal text-white transition hover:bg-[#0b5ed7]"
+                >
                   <Icon name="filter" size={13} /> Terapkan
                 </button>
-                <button type="button" onClick={reset} className="mt-2 flex h-[31px] w-full items-center justify-center rounded-[6px] border border-[#dee2e6] bg-[#f8f9fa] px-3 text-[14px] text-black transition hover:bg-[#e9ecef]">
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="mt-2 flex h-[31px] w-full items-center justify-center rounded-[6px] border border-[#dee2e6] bg-[#f8f9fa] px-3 text-[14px] text-black transition hover:bg-[#e9ecef]"
+                >
                   Reset
                 </button>
               </form>
             </aside>
 
             <div className="min-w-0">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[15px] text-[#212529bf]">Menampilkan <strong className="font-bold text-ink">{cars.length}</strong> mobil</div>
+              <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3">
+                <div className="text-[15px] leading-[1.4] text-[#212529bf]">
+                  Menampilkan <strong className="font-bold text-ink">{cars.length}</strong> mobil
+                </div>
                 <form method="get" action="/cars" className="flex items-center gap-2">
-                  <label htmlFor="sort" className="mb-0 text-[14px] text-[#212529bf]">Urutkan:</label>
+                  <label htmlFor="sort" className="mb-0 text-[14px] text-[#212529bf]">
+                    Urutkan:
+                  </label>
                   <select
                     id="sort"
                     name="sort"
@@ -198,24 +235,40 @@ export function CarsClient() {
                     onChange={(e) => setSort(e.target.value)}
                     className="h-[31px] w-auto rounded-[6px] border border-[#dee2e6] px-2 text-[14px] text-[#212529] focus:border-brand-700 focus:outline-none"
                   >
-                    <option>Populer</option><option>Termurah</option><option>Termahal</option><option>Terbaru</option>
+                    <option>Populer</option>
+                    <option>Termurah</option>
+                    <option>Termahal</option>
+                    <option>Terbaru</option>
                   </select>
                 </form>
               </div>
 
               {cars.length === 0 ? (
-                <EmptyState title="Tidak ada mobil yang cocok" text="Coba ubah filter kategori, kapasitas, atau harga maksimal Anda." action={<button onClick={reset} className="rounded-[8px] bg-brand-700 px-4 py-2.5 text-[14px] font-semibold text-white">Reset filter</button>} />
+                <EmptyState
+                  title="Tidak ada mobil yang cocok"
+                  text="Coba ubah filter kategori, kapasitas, atau harga maksimal Anda."
+                  action={
+                    <button onClick={reset} className="rounded-[8px] bg-brand-700 px-4 py-2.5 text-[14px] font-semibold text-white">
+                      Reset filter
+                    </button>
+                  }
+                />
               ) : (
-                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-x-[27px] gap-y-[28px] sm:grid-cols-2 xl:grid-cols-3">
                   {cars.map((car) => (
-                    <VehicleCard key={car.id} car={car} showAvailable={availableBadges.includes(car.id)} />
+                    <VehicleCard
+                      key={car.id}
+                      car={car}
+                      showAvailable={dates.mulai && dates.selesai ? true : availableBadges.includes(car.id)}
+                      statusLabel={dates.mulai && dates.selesai ? (bookedIds.has(car.id) ? 'Dibooking' : car.status === 'Maintenance' ? 'Maintenance' : 'Tersedia') : undefined}
+                    />
                   ))}
                 </div>
               )}
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </PublicShell>
   );
 }

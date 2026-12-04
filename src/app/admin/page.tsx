@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { formatDate, formatDateTime, formatIDR, todayISO } from '@/lib/format';
-import { daysPastDue, invoiceStatus } from '@/lib/pricing';
+import { formatDate, formatDateTime, formatIDR, formatShortIDR, todayISO } from '@/lib/format';
+import { daysPastDue, invoiceOutstanding, invoiceStatus } from '@/lib/pricing';
 import { paidTotal } from '@/lib/readiness';
 import { AdminShell } from '@/components/AdminShell';
 import { BookingStatusBadge } from '@/components/Ui';
@@ -26,13 +26,27 @@ export default function AdminDashboardPage() {
     const pendingRenters = state.renters.filter((renter) => renter.verificationStatus === 'Menunggu' || renter.verificationStatus === 'Perlu Perbaikan');
     const readyCars = state.cars.filter((car) => car.status === 'Tersedia').length;
     const maintenance = state.cars.filter((car) => car.status === 'Maintenance').length;
-    const receivables = state.corporates.flatMap((corporate) => corporate.invoices.filter((invoice) => !invoice.paidAt).map((invoice) => ({ corporate, invoice })));
+    const receivables = state.corporates.flatMap((corporate) => corporate.invoices.filter((invoice) => invoiceOutstanding(invoice) > 0).map((invoice) => ({ corporate, invoice })));
     const overdue = receivables.filter(({ invoice }) => invoiceStatus(invoice) === 'Overdue');
     const upcoming = state.bookings
       .filter((booking) => booking.endDate >= todayISO() && !['Selesai', 'Dibatalkan'].includes(booking.status))
       .sort((a, b) => a.startDate.localeCompare(b.startDate))
       .slice(0, 6);
-    return { revenue, commission, active, pendingPayments, pendingRenters, readyCars, maintenance, receivables, overdue, upcoming };
+    const today = new Date(todayISO());
+    const horizon = new Date(todayISO());
+    horizon.setDate(horizon.getDate() + 30);
+    const bookedDays = state.bookings
+      .filter((booking) => !['Dibatalkan', 'Selesai'].includes(booking.status))
+      .reduce((sum, booking) => {
+        const start = new Date(`${booking.startDate}T00:00:00`);
+        const end = new Date(`${booking.endDate}T00:00:00`);
+        const from = start > today ? start : today;
+        const to = end < horizon ? end : horizon;
+        const days = Math.max(0, Math.round((to.getTime() - from.getTime()) / 86400000) + 1);
+        return sum + days;
+      }, 0);
+    const utilization = state.cars.length > 0 ? Math.min(100, Math.round((bookedDays / (state.cars.length * 30)) * 100)) : 0;
+    return { revenue, commission, active, pendingPayments, pendingRenters, readyCars, maintenance, receivables, overdue, upcoming, utilization };
   }, [state]);
 
   const upcoming = metrics.upcoming.map((booking) => ({
@@ -57,10 +71,11 @@ export default function AdminDashboardPage() {
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric icon="wallet" label="Pendapatan tercatat" value={formatIDR(metrics.revenue)} note={`${metrics.active.length} transaksi aktif`} tint="#e3f2fd" color="#1565c0" />
+        <Metric icon="wallet" label="Pendapatan tercatat" value={formatShortIDR(metrics.revenue)} note={`${metrics.active.length} transaksi aktif`} tint="#e3f2fd" color="#1565c0" />
         <Metric icon="calendar" label="Booking aktif" value={String(metrics.active.length)} note={`${state.bookings.length} total transaksi`} tint="#e8f5e9" color="#2e7d32" />
         <Metric icon="car" label="Unit siap jalan" value={`${metrics.readyCars}/${state.cars.length}`} note={metrics.maintenance > 0 ? `${metrics.maintenance} unit maintenance` : 'Semua unit terawat'} tint="#fff3e0" color="#e65100" />
         <Metric icon="id-card" label="Perlu verifikasi" value={String(metrics.pendingPayments.length + metrics.pendingRenters.length)} note={`${metrics.pendingPayments.length} pembayaran · ${metrics.pendingRenters.length} penyewa`} tint="#fdecea" color="#c62828" />
+        <Metric icon="chart" label="Utilitas armada" value={`${metrics.utilization}%`} note="30 hari ke depan" tint="#f3e5f5" color="#6a1b9a" />
       </div>
 
       {isOwner && (
@@ -72,7 +87,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="card-surface p-4">
             <p className="text-[10px] font-bold uppercase tracking-[.1em] text-muted">Piutang korporat</p>
-            <p className="mt-1 text-[20px] font-extrabold text-ink">{formatIDR(metrics.receivables.reduce((sum, item) => sum + item.invoice.amount, 0))}</p>
+            <p className="mt-1 text-[20px] font-extrabold text-ink">{formatIDR(metrics.receivables.reduce((sum, item) => sum + invoiceOutstanding(item.invoice), 0))}</p>
             <p className="mt-0.5 text-[10px] text-muted">{metrics.receivables.length} invoice belum lunas</p>
           </div>
           <div className="card-surface p-4">
@@ -107,7 +122,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12px] font-bold text-ink">{car?.name || 'Unit'} · {booking.customerName}</p>
-                      <p className="truncate text-[10px] text-muted">{booking.code} · {formatDate(booking.startDate)} {booking.startTime} → {formatDate(booking.endDate)} · {booking.rentalType}</p>
+                      <p className="truncate text-[10px] text-muted">{booking.code} · {formatDate(booking.startDate)} {booking.startTime} → {formatDate(booking.endDate)} · {booking.service || booking.rentalType}</p>
                     </div>
                     <div className="hidden shrink-0 sm:block"><BookingStatusBadge status={booking.status} /></div>
                     <span className="shrink-0 text-[11px] font-bold text-ink">{formatIDR(booking.total)}</span>
@@ -122,7 +137,7 @@ export default function AdminDashboardPage() {
           <div className="card-surface p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-extrabold text-ink">Perlu tindakan</h2>
-              <span className="rounded-full bg-[#fff3e0] px-2 py-0.5 text-[10px] font-bold text-[#e65100]">{metrics.pendingPayments.length + metrics.pendingRenters.length + metrics.overdue.length}</span>
+              <span className="rounded-[50%] bg-[#fff3e0] px-2 py-0.5 text-[10px] font-bold text-[#e65100]">{metrics.pendingPayments.length + metrics.pendingRenters.length + metrics.overdue.length}</span>
             </div>
             <ul className="mt-3 space-y-2">
               <ActionRow href="/admin/payments" icon="wallet" label={`${metrics.pendingPayments.length} bukti pembayaran menunggu`} tone={metrics.pendingPayments.length > 0 ? 'warn' : 'ok'} />
@@ -166,7 +181,7 @@ export default function AdminDashboardPage() {
         <ul className="divide-y divide-line-soft">
           {state.audits.slice(0, 5).map((entry) => (
             <li key={entry.id} className="flex items-start gap-3 px-5 py-3">
-              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface text-brand-700"><Icon name="history" size={14} /></span>
+              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[50%] bg-surface text-brand-700"><Icon name="history" size={14} /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-[12px] font-semibold text-ink">{entry.action} · <span className="font-mono text-[11px] text-brand-700">{entry.entity}</span></p>
                 <p className="text-[11px] text-muted">{entry.detail}</p>
@@ -180,7 +195,7 @@ export default function AdminDashboardPage() {
   );
 }
 
-function Metric({ icon, label, value, note, tint, color }: { icon: 'wallet' | 'calendar' | 'car' | 'id-card'; label: string; value: string; note: string; tint: string; color: string }) {
+function Metric({ icon, label, value, note, tint, color }: { icon: 'wallet' | 'calendar' | 'car' | 'id-card' | 'chart'; label: string; value: string; note: string; tint: string; color: string }) {
   return (
     <article className="card-surface p-4">
       <div className="flex items-start justify-between gap-2">

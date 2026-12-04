@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { HandoverPrintClient } from './HandoverPrintClient';
 
-export const metadata = { title: 'Berita Acara Serah Terima · Suka Jalan RentCar' };
+export const metadata = { title: 'Berita Acara Serah Terima · Suka Jalan' };
 
 export default function HandoverPrintPage() {
   return (

@@ -7,14 +7,15 @@ import { useStore } from '@/lib/store';
 import { Icon } from '@/components/Icon';
 
 const demoAccounts = [
-  { role: 'Admin', email: 'admin@rentcar.test', password: 'admin123', note: 'Operasional: verifikasi, kontrak, armada' },
-  { role: 'Owner', email: 'owner@rentcar.test', password: 'owner123', note: 'Akses penuh: komisi, korporat, audit' },
+  { role: 'Admin', email: 'admin@sukajalan.test', password: 'admin123', note: 'Operasional: verifikasi, kontrak, armada' },
+  { role: 'Owner', email: 'owner@sukajalan.test', password: 'owner123', note: 'Pemantauan: rekap, komisi, korporat, audit' },
+  { role: 'Penyewa', email: 'customer@sukajalan.test', password: 'customer123', note: 'Portal penyewa: dokumen, booking, invoice' },
 ];
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const { state, hydrated, login } = useStore();
-  const [email, setEmail] = useState('admin@rentcar.test');
+  const [email, setEmail] = useState('admin@sukajalan.test');
   const [password, setPassword] = useState('admin123');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
@@ -29,11 +30,7 @@ export default function AdminLoginPage() {
       setError(result.error || 'Gagal masuk.');
       return;
     }
-    if (!['admin', 'owner'].includes(result.session.role)) {
-      setError('Akun customer tidak memiliki akses dashboard. Gunakan akun admin atau owner.');
-      return;
-    }
-    router.push('/admin');
+    router.push(result.session.role === 'customer' ? '/akun' : '/admin');
   }
 
   function fill(account: (typeof demoAccounts)[number]) {
@@ -45,13 +42,13 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[1.02fr_.98fr]">
       <aside className="gradient-hero relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-[380px] w-[380px] rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[320px] w-[320px] rounded-full bg-white/[.05]" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-[380px] w-[380px] rounded-[50%] border border-white/10" />
+        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[320px] w-[320px] rounded-[50%] bg-white/[.05]" />
         <div className="relative">
           <Link href="/" className="flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-[11px] bg-white/15"><Icon name="key" size={23} /></span>
             <span>
-              <span className="block text-[19px] font-extrabold">Suka Jalan RentCar</span>
+              <span className="block text-[19px] font-extrabold">Suka Jalan</span>
               <span className="block text-[9px] font-bold uppercase tracking-[.2em] text-white/60">Rental &amp; Transport Operations</span>
             </span>
           </Link>
@@ -94,20 +91,20 @@ export default function AdminLoginPage() {
             <Link href="/" className="text-[12px] font-semibold text-brand-700">← Situs</Link>
           </div>
 
-          {hydrated && current && ['admin', 'owner'].includes(current.role) ? (
+          {hydrated && current ? (
             <div className="card-surface p-6 text-center">
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e8f5e9] text-[#2e7d32]"><Icon name="check-circle" size={24} /></span>
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-[50%] bg-[#e8f5e9] text-[#2e7d32]"><Icon name="check-circle" size={24} /></span>
               <h1 className="mt-3 text-[20px] font-extrabold text-ink">Sudah masuk</h1>
               <p className="mt-1 text-[13px] text-muted">Anda masuk sebagai {current.name} ({current.role}).</p>
-              <Link href="/admin" className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-brand-700 text-[13px] font-bold text-white">
-                Buka dashboard <Icon name="arrow-right" size={15} />
+              <Link href={current.role === 'customer' ? '/akun' : '/admin'} className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-brand-700 text-[13px] font-bold text-white">
+                Buka {current.role === 'customer' ? 'portal penyewa' : 'dashboard'} <Icon name="arrow-right" size={15} />
               </Link>
             </div>
           ) : (
             <div className="card-surface p-6 sm:p-7">
               <p className="label-caps">Masuk dashboard</p>
               <h1 className="mt-1 text-[24px] font-extrabold text-ink">Selamat datang kembali</h1>
-              <p className="mt-1 text-[13px] text-muted">Gunakan akun admin atau owner demo di bawah.</p>
+              <p className="mt-1 text-[13px] text-muted">Gunakan akun demo admin, owner, atau penyewa di bawah.</p>
 
               <form onSubmit={submit} className="mt-5 space-y-3.5" noValidate>
                 <label className="block">
@@ -160,8 +157,8 @@ export default function AdminLoginPage() {
                     onClick={() => fill(account)}
                     className="flex w-full items-center gap-2.5 rounded-[9px] border border-line px-3 py-2.5 text-left transition hover:border-brand-700/40 hover:bg-sky/40"
                   >
-                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[7px] ${account.role === 'Owner' ? 'bg-[#f3e5f5] text-[#6a1b9a]' : 'bg-sky text-brand-700'}`}>
-                      <Icon name={account.role === 'Owner' ? 'shield' : 'user'} size={15} />
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[7px] ${account.role === 'Owner' ? 'bg-[#f3e5f5] text-[#6a1b9a]' : account.role === 'Penyewa' ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-sky text-brand-700'}`}>
+                      <Icon name={account.role === 'Owner' ? 'shield' : account.role === 'Penyewa' ? 'id-card' : 'user'} size={15} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
@@ -175,7 +172,10 @@ export default function AdminLoginPage() {
               </div>
 
               <p className="mt-4 text-center text-[10px] leading-relaxed text-muted">
-                Gunakan tombol akun demo untuk mengisi kredensial otomatis.<br />Data dummy, bukan sistem produksi.
+                Gunakan tombol akun demo untuk mengisi kredensial otomatis.
+              </p>
+              <p className="mt-2 text-center text-[11px] text-muted">
+                Penyewa baru? <Link href="/akun" className="font-bold text-brand-700 hover:underline">Daftar di portal penyewa</Link>
               </p>
             </div>
           )}

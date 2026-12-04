@@ -54,7 +54,7 @@ export function FaqClient() {
   const [open, setOpen] = useState<string>('Syarat Lepas Kunci-0');
 
   return (
-    <PublicShell>
+    <PublicShell active="/faq">
       <PageBanner eyebrow="Pusat bantuan" title="Pertanyaan yang Sering Diajukan" subtitle="Jawaban cepat seputar syarat, pembayaran, jadwal, dan pengembalian unit." />
 
       <section className="py-12 lg:py-14">
@@ -74,7 +74,7 @@ export function FaqClient() {
               <Icon name="headset" size={22} className="text-[#90caf9]" />
               <p className="mt-2.5 text-[15px] font-bold">Masih ada pertanyaan?</p>
               <p className="mt-1 text-[12px] leading-relaxed text-white/75">Tim operasional kami siap membantu 24 jam.</p>
-              <a href="https://wa.me/6281234567890" target="_blank" rel="noreferrer" className="mt-3 flex h-9 items-center justify-center gap-2 rounded-[8px] bg-wa text-[12px] font-bold text-white">
+              <a href="https://wa.me/6281250001234" target="_blank" rel="noreferrer" className="mt-3 flex h-9 items-center justify-center gap-2 rounded-[8px] bg-wa text-[12px] font-bold text-white">
                 <Icon name="whatsapp" size={15} /> Chat Admin
               </a>
             </div>
@@ -86,9 +86,9 @@ export function FaqClient() {
                 <div className="mb-3 flex items-center gap-2.5">
                   <span className="grid h-9 w-9 place-items-center rounded-[9px] bg-sky text-brand-700"><Icon name={group.icon} size={18} /></span>
                   <h2 className="text-[20px] font-extrabold text-ink">{group.title}</h2>
-                  <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">{group.items.length} pertanyaan</span>
+                  <span className="rounded-[50%] bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">{group.items.length} pertanyaan</span>
                 </div>
-                <div className="divide-y divide-line-soft overflow-hidden rounded-[14px] border border-line-soft bg-white shadow-card">
+                <div className="divide-y divide-line-soft overflow-hidden rounded-[14px] border border-line-soft bg-white sh-card">
                   {group.items.map((item, ii) => {
                     const key = `${group.title}-${ii}`;
                     const isOpen = open === key;
@@ -101,7 +101,7 @@ export function FaqClient() {
                           className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-surface/60"
                         >
                           <span className={`text-[14px] font-semibold ${isOpen ? 'text-brand-700' : 'text-ink'}`}>{item.q}</span>
-                          <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border transition ${isOpen ? 'rotate-180 border-brand-700 bg-brand-700 text-white' : 'border-line text-muted'}`}>
+                          <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-[50%] border transition ${isOpen ? 'rotate-180 border-brand-700 bg-brand-700 text-white' : 'border-line text-muted'}`}>
                             <Icon name="chevron-down" size={15} />
                           </span>
                         </button>

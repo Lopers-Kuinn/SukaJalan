@@ -2,6 +2,16 @@ export type CarStatus = 'Tersedia' | 'Dibooking' | 'Disewa' | 'Maintenance';
 export type Transmission = 'Manual' | 'Automatic';
 export type RentalType = 'Lepas Kunci' | 'Dengan Driver';
 
+/** Layanan yang dijual CV. Suka Jalan Indonesia (lihat proposal & UAT). */
+export type ServiceType =
+  | 'Rental Lepas Kunci'
+  | 'Rental Dengan Driver'
+  | 'Airport Transfer'
+  | 'Travel Reguler'
+  | 'Corporate Transport'
+  | 'Wedding Car'
+  | 'Sewa Bus / Hiace';
+
 export interface Car {
   id: number;
   name: string;
@@ -19,7 +29,7 @@ export interface Car {
 }
 
 export type PaymentStatus = 'Menunggu Verifikasi' | 'Valid' | 'Tidak Valid';
-export type PaymentKind = 'DP' | 'Pelunasan';
+export type PaymentKind = 'DP' | 'Pelunasan' | 'Deposit';
 export type PaymentMethod = 'Transfer Bank' | 'QRIS';
 
 export interface Payment {
@@ -86,6 +96,7 @@ export interface Booking {
   dailyRate: number;
   driverFee: number;
   subtotal: number;
+  service: ServiceType;
   promoCode?: string;
   discount: number;
   total: number;
@@ -97,6 +108,7 @@ export interface Booking {
   payments: Payment[];
   contract: Contract;
   corporateId?: string;
+  quoteNote?: string;
 }
 
 export type VerificationStatus = 'Menunggu' | 'Perlu Perbaikan' | 'Disetujui' | 'Ditolak';
@@ -140,6 +152,13 @@ export interface Review {
   color: string;
 }
 
+export interface InvoicePayment {
+  id: string;
+  amount: number;
+  at: string;
+  note?: string;
+}
+
 export interface CorporateInvoice {
   id: string;
   number: string;
@@ -147,7 +166,27 @@ export interface CorporateInvoice {
   issued: string;
   due: string;
   paidAt?: string;
+  paidAmount?: number;
+  payments?: InvoicePayment[];
+  bookingRef?: string;
   note: string;
+}
+
+/** Tarif khusus per layanan/rute yang disepakati dengan perusahaan. */
+export interface CorporateRate {
+  id: string;
+  service: string;
+  route: string;
+  price: number;
+}
+
+export interface CorporateDoc {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  kind: 'Perjanjian Kerja Sama' | 'Dokumen Jaminan';
+  uploadedAt: string;
 }
 
 export interface Corporate {
@@ -157,7 +196,11 @@ export interface Corporate {
   phone: string;
   email: string;
   address: string;
+  picTitle: string;
   specialRate: number;
+  termDays: number;
+  rates: CorporateRate[];
+  docs: CorporateDoc[];
   invoices: CorporateInvoice[];
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Icon } from './Icon';
 
-const WA = 'https://wa.me/6281234567890';
+const WA = 'https://wa.me/6281250001234';
 
 const navLinks = [
   ['Beranda', '/'],
@@ -16,7 +16,7 @@ const helpLinks = [
   ['FAQ', '/faq'],
   ['Cek Status Booking', '/booking/lacak'],
   ['Login Customer', '/admin/login'],
-  ['Daftar Akun', '/register'],
+  ['Daftar Akun', '/admin/login'],
 ];
 
 const socials = [
@@ -28,18 +28,20 @@ const socials = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-[60px] bg-navy pb-5 pt-[50px] text-[#cfd8dc]">
+    <footer className="bg-navy pb-5 pt-[50px] text-[#cfd8dc]">
       <div className="container-site">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-[4fr_2fr_3fr_3fr]">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-[26px] md:grid-cols-2 lg:grid-cols-[416px_196px_306px_306px]">
           <div>
-            <div className="flex items-center gap-2.5 text-[22px] font-extrabold leading-none text-white">
-              <Icon name="car" size={24} className="text-[#42a5f5]" />
-              RentCar - Sistem Rental Mobil
+            <div className="flex items-center gap-[10px] text-[22px] font-extrabold leading-[1.2] text-white">
+              <Icon name="car" size={24} className="shrink-0 text-[#42a5f5]" />
+              <span>Suka Jalan - Sistem Rental Mobil</span>
             </div>
-            <p className="mt-2.5 max-w-[416px] text-[14px] leading-[1.6] text-[#cfd8dc]">
-              Solusi Rental Mobil Terpercaya. Kami adalah perusahaan rental mobil yang telah berpengalaman melayani ribuan pelanggan dengan armada modern dan driver profesional. Komitmen kami: pelayanan terbaik, harga transparan, dan keamanan terjamin.
+            <p className="mb-0 mt-[17px] max-w-[416px] text-[14px] leading-[1.6] text-[#cfd8dc]">
+              Solusi Rental Mobil Terpercaya. Kami adalah perusahaan rental mobil yang telah berpengalaman melayani ribuan
+              pelanggan dengan armada modern dan driver profesional. Komitmen kami: pelayanan terbaik, harga transparan, dan
+              keamanan terjamin.
             </p>
-            <div className="mt-3 flex gap-2.5">
+            <div className="mt-[14px] flex gap-[10px]">
               {socials.map((social) => (
                 <a
                   key={social.label}
@@ -57,11 +59,11 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-[18px] text-[17px] font-bold text-white">Navigasi</h4>
-            <ul>
+            <div className="mb-[18px] text-[17px] font-bold leading-[1.2] text-white">Navigasi</div>
+            <ul className="m-0 list-none p-0">
               {navLinks.map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="block py-[5px] text-[14px] text-[#b0bec5] transition hover:text-[#ffd54f]">
+                  <Link href={href} className="block py-[5px] text-[14px] leading-[1.5] text-[#b0bec5] transition hover:text-[#ffd54f]">
                     {label}
                   </Link>
                 </li>
@@ -70,11 +72,11 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-[18px] text-[17px] font-bold text-white">Bantuan</h4>
-            <ul>
+            <div className="mb-[18px] text-[17px] font-bold leading-[1.2] text-white">Bantuan</div>
+            <ul className="m-0 list-none p-0">
               {helpLinks.map(([label, href]) => (
-                <li key={href}>
-                  <Link href={href} className="block py-[5px] text-[14px] text-[#b0bec5] transition hover:text-[#ffd54f]">
+                <li key={label}>
+                  <Link href={href} className="block py-[5px] text-[14px] leading-[1.5] text-[#b0bec5] transition hover:text-[#ffd54f]">
                     {label}
                   </Link>
                 </li>
@@ -83,27 +85,27 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-[18px] text-[17px] font-bold text-white">Kontak</h4>
-            <ul className="text-[14px] text-[#b0bec5]">
+            <div className="mb-[18px] text-[17px] font-bold leading-[1.2] text-white">Kontak</div>
+            <ul className="m-0 list-none p-0 text-[14px] text-[#b0bec5]">
               <li>
-                <a href="/kontak" className="flex gap-2 py-[5px] leading-[1.55] transition hover:text-[#ffd54f]">
-                  <Icon name="map-pin" size={14} className="mt-1 shrink-0" />
-                  Jl. Kebon Sirih No. 1, Jakarta Pusat, DKI Jakarta 10110
+                <a href="/kontak" className="flex gap-[9px] py-[5px] leading-[1.55] transition hover:text-[#ffd54f]">
+                  <Icon name="map-pin" size={14} className="mt-[3px] shrink-0" />
+                  Jl. Ahmad Yani No. 10, Samarinda, Kalimantan Timur 75111
                 </a>
               </li>
               <li>
-                <a href="tel:021-5555-8888" className="flex items-center gap-2 py-[5px] transition hover:text-[#ffd54f]">
-                  <Icon name="phone" size={14} /> 021-5555-8888
+                <a href="tel:0541-700123" className="flex items-center gap-[9px] py-[5px] transition hover:text-[#ffd54f]">
+                  <Icon name="phone" size={14} /> 0541-700123
                 </a>
               </li>
               <li>
-                <a href={WA} className="flex items-center gap-2 py-[5px] transition hover:text-[#ffd54f]">
-                  <Icon name="whatsapp" size={14} /> 6281234567890
+                <a href={WA} className="flex items-center gap-[9px] py-[5px] transition hover:text-[#ffd54f]">
+                  <Icon name="whatsapp" size={14} /> 6281250001234
                 </a>
               </li>
               <li>
-                <a href="mailto:info@rentcar.test" className="flex items-center gap-2 py-[5px] transition hover:text-[#ffd54f]">
-                  <Icon name="mail" size={14} /> info@rentcar.test
+                <a href="mailto:info@sukajalan.test" className="flex items-center gap-[9px] py-[5px] transition hover:text-[#ffd54f]">
+                  <Icon name="mail" size={14} /> info@sukajalan.test
                 </a>
               </li>
             </ul>
@@ -111,7 +113,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-[30px] border-t border-white/10 pt-5 text-center text-[13px] text-[#78909c]">
-          © 2026 RentCar - Sistem Rental Mobil. Seluruh hak cipta dilindungi · StarRentCar v1.0.0
+          © 2026 Suka Jalan - Sistem Rental Mobil. Seluruh hak cipta dilindungi · SJ v1.0.0
         </div>
       </div>
     </footer>
@@ -125,7 +127,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat WhatsApp admin"
-      className="fixed bottom-6 right-6 z-40 grid h-[60px] w-[60px] place-items-center rounded-full bg-wa text-white shadow-wa transition hover:scale-105 hover:brightness-95"
+      className="fixed bottom-6 right-6 z-40 grid h-[60px] w-[60px] place-items-center rounded-[50%] bg-wa text-white sh-wa transition hover:scale-105 hover:brightness-95"
     >
       <Icon name="whatsapp" size={30} />
     </a>

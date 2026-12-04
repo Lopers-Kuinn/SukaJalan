@@ -19,6 +19,7 @@ interface Row {
 
 export default function AdminPaymentsPage() {
   const { state, verifyPayment } = useStore();
+  const readOnly = state.session?.role === 'owner';
   const [filter, setFilter] = useState<Filter>('Menunggu Verifikasi');
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
@@ -105,9 +106,9 @@ export default function AdminPaymentsPage() {
                   key={item}
                   type="button"
                   onClick={() => setFilter(item)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition ${filter === item ? 'bg-brand-700 text-white' : 'border border-line bg-white text-ink hover:border-brand-700/40'}`}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-[50%] px-3 py-1.5 text-[11px] font-bold transition ${filter === item ? 'bg-brand-700 text-white' : 'border border-line bg-white text-ink hover:border-brand-700/40'}`}
                 >
-                  {item} <span className={`rounded-full px-1.5 text-[9px] ${filter === item ? 'bg-white/20' : 'bg-surface text-muted'}`}>{count}</span>
+                  {item} <span className={`rounded-[50%] px-1.5 text-[9px] ${filter === item ? 'bg-white/20' : 'bg-surface text-muted'}`}>{count}</span>
                 </button>
               );
             })}
@@ -153,7 +154,7 @@ export default function AdminPaymentsPage() {
                     </div>
 
                     <div className="flex w-full shrink-0 flex-col items-stretch gap-1.5 sm:w-auto sm:items-end">
-                      {payment.status === 'Menunggu Verifikasi' && !busy && (
+                      {payment.status === 'Menunggu Verifikasi' && !busy && !readOnly && (
                         <div className="flex gap-1.5">
                           <button type="button" onClick={() => handleVerify(row, true)} className="inline-flex h-8 items-center gap-1 rounded-[7px] bg-[#2e7d32] px-3 text-[11px] font-bold text-white hover:brightness-95">
                             <Icon name="check" size={12} /> Valid
@@ -169,7 +170,7 @@ export default function AdminPaymentsPage() {
                     </div>
                   </div>
 
-                  {busy && (
+                  {busy && !readOnly && (
                     <div className="mt-3 rounded-[9px] border border-[#f5c6cb] bg-[#fdecea] p-3">
                       <p className="text-[11px] font-bold text-[#a3221a]">Alasan penolakan (wajib)</p>
                       <textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Contoh: nominal transfer tidak sesuai dengan tagihan DP." className="mt-1.5 min-h-[54px] w-full rounded-[7px] border border-[#f5c6cb] bg-white px-2.5 py-2 text-[12px] focus:border-danger focus:outline-none" />

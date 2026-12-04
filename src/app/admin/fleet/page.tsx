@@ -26,6 +26,7 @@ function pad(value: number) {
 
 export default function AdminFleetPage() {
   const { state, updateCarStatus } = useStore();
+  const readOnly = state.session?.role === 'owner';
   const [offset, setOffset] = useState(0);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
@@ -147,7 +148,7 @@ export default function AdminFleetPage() {
                 return (
                   <div key={day} className={`border-r border-line-soft px-0.5 py-1 text-center ${weekend ? 'bg-[#f0f4fa]' : ''}`}>
                     <p className={`text-[8px] font-semibold uppercase ${weekend ? 'text-muted' : 'text-muted'}`}>{WEEKDAYS[(date.getDay() + 6) % 7]}</p>
-                    <p className={`mt-0.5 grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${isToday ? 'bg-brand-700 text-white' : 'text-ink'}`}>{day}</p>
+                    <p className={`mt-0.5 grid h-5 w-5 place-items-center rounded-[50%] text-[10px] font-bold ${isToday ? 'bg-brand-700 text-white' : 'text-ink'}`}>{day}</p>
                   </div>
                 );
               })}
@@ -180,7 +181,7 @@ export default function AdminFleetPage() {
                         title={`${booking.code} · ${booking.customerName} · ${formatDate(booking.startDate)} → ${formatDate(booking.endDate)}`}
                         className={`m-[1px] flex h-[30px] items-center justify-center overflow-hidden rounded-[3px] border text-[8px] font-bold transition hover:brightness-95 ${bookingTone[booking.status]}`}
                       >
-                        {start ? booking.code.replace('SRC-', '') : ''}
+                        {start ? booking.code.replace('SJL-', '') : ''}
                       </Link>
                     );
                   })}
@@ -214,8 +215,9 @@ export default function AdminFleetPage() {
                   <div className="w-[122px] shrink-0">
                     <select
                       value={car.status}
+                      disabled={readOnly}
                       onChange={(event) => { updateCarStatus(car.id, event.target.value as Car['status']); flash(`Status ${car.name} diperbarui.`); }}
-                      className="w-full rounded-[7px] border border-line px-2 py-1.5 text-[11px] focus:border-brand-700 focus:outline-none"
+                      className="w-full rounded-[7px] border border-line px-2 py-1.5 text-[11px] focus:border-brand-700 focus:outline-none disabled:bg-surface disabled:text-muted"
                     >
                       {(['Tersedia', 'Dibooking', 'Disewa', 'Maintenance'] as const).map((status) => <option key={status}>{status}</option>)}
                     </select>
@@ -258,8 +260,8 @@ export default function AdminFleetPage() {
                       <span className="text-muted">{label}</span>
                       <span className="font-bold text-ink">{value} unit · {percent}%</span>
                     </div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface">
-                      <span className="block h-full rounded-full" style={{ width: `${percent}%`, background: String(color) }} />
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-[50%] bg-surface">
+                      <span className="block h-full rounded-[50%]" style={{ width: `${percent}%`, background: String(color) }} />
                     </div>
                   </div>
                 );

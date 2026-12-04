@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { formatDate, formatDateTime, formatIDR } from '@/lib/format';
-import { paidTotal, pendingTotal } from '@/lib/readiness';
+import { depositTotal, paidTotal, pendingTotal } from '@/lib/readiness';
 import { EmptyState, PaymentStatusBadge } from '@/components/Ui';
 import { Icon } from '@/components/Icon';
 
@@ -35,6 +35,7 @@ export function InvoiceClient() {
   }
 
   const paid = paidTotal(booking);
+  const depositPaid = depositTotal(booking);
   const pending = pendingTotal(booking);
   const outstanding = Math.max(0, booking.total - paid);
   const status = outstanding === 0 ? 'Lunas' : paid > 0 ? 'DP Terbayar' : 'Belum Dibayar';
@@ -63,7 +64,7 @@ export function InvoiceClient() {
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-white/15"><Icon name="key" size={24} /></span>
               <div>
-                <p className="text-[20px] font-extrabold tracking-[-0.02em]">Suka Jalan RentCar</p>
+                <p className="text-[20px] font-extrabold tracking-[-0.02em]">Suka Jalan</p>
                 <p className="text-[10px] uppercase tracking-[.18em] text-white/70">Rental &amp; Transportasi</p>
               </div>
             </div>
@@ -77,9 +78,9 @@ export function InvoiceClient() {
           <div className="grid gap-6 border-b border-line-soft px-7 py-6 sm:grid-cols-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[.14em] text-muted">Diterbitkan oleh</p>
-              <p className="mt-1 text-[13px] font-bold text-ink">PT Suka Jalan RentCar</p>
-              <p className="text-[12px] leading-relaxed text-muted">Jl. Kebon Sirih No. 1<br />Jakarta Pusat, DKI Jakarta 10110</p>
-              <p className="mt-1 text-[12px] text-muted">021-5555-8888 · info@sukajalan.test</p>
+              <p className="mt-1 text-[13px] font-bold text-ink">CV. Suka Jalan Indonesia</p>
+              <p className="text-[12px] leading-relaxed text-muted">Jl. Ahmad Yani No. 10<br />Samarinda, Kalimantan Timur 75111</p>
+              <p className="mt-1 text-[12px] text-muted">0541-700123 · info@sukajalan.test</p>
             </div>
             <div className="sm:text-right">
               <p className="text-[10px] font-bold uppercase tracking-[.14em] text-muted">Ditagihkan kepada</p>
@@ -110,7 +111,7 @@ export function InvoiceClient() {
               <tbody className="divide-y divide-line-soft">
                 <tr>
                   <td className="py-2.5">
-                    <p className="font-semibold text-ink">Sewa {car?.name || 'unit'} — {booking.rentalType}</p>
+                    <p className="font-semibold text-ink">{booking.service || booking.rentalType} — {car?.name || 'unit'}</p>
                     <p className="text-[11px] text-muted">{formatDate(booking.startDate)} {booking.startTime} s/d {formatDate(booking.endDate)} {booking.endTime}</p>
                   </td>
                   <td className="py-2.5 text-center">{booking.days} hari</td>
@@ -140,9 +141,10 @@ export function InvoiceClient() {
               <Line label="Subtotal" value={formatIDR(booking.subtotal)} />
               {booking.discount > 0 && <Line label="Diskon" value={`− ${formatIDR(booking.discount)}`} />}
               <Line label="Total tagihan" value={formatIDR(booking.total)} bold />
-              <Line label="Pembayaran valid" value={formatIDR(paid)} />
+              <Line label="Pembayaran sewa valid" value={formatIDR(paid)} />
               {pending > 0 && <Line label="Menunggu verifikasi" value={formatIDR(pending)} />}
-              <Line label="Sisa tagihan" value={formatIDR(outstanding)} bold accent={outstanding > 0 ? 'text-[#c62828]' : 'text-[#2e7d32]'} />
+              <Line label="Sisa tagihan sewa" value={formatIDR(outstanding)} bold accent={outstanding > 0 ? 'text-[#c62828]' : 'text-[#2e7d32]'} />
+              <Line label="Deposit jaminan (terpisah)" value={formatIDR(depositPaid || contract.deposit)} />
             </div>
           </div>
 
@@ -150,7 +152,7 @@ export function InvoiceClient() {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[.12em] text-muted">Instruksi pembayaran</p>
               <p className="mt-1 text-[12px] font-bold text-ink">BCA · 1234567890</p>
-              <p className="text-[11px] text-muted">a.n. PT Suka Jalan RentCar</p>
+              <p className="text-[11px] text-muted">a.n. CV. Suka Jalan Indonesia</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">Cantumkan kode <span className="font-mono font-semibold text-ink">{booking.code}</span> pada berita transfer. DP 30% wajib dibayar untuk mengunci jadwal.</p>
               <p className="mt-1.5 text-[11px] text-muted">QRIS tersedia pada halaman pembayaran booking.</p>
             </div>
@@ -200,7 +202,7 @@ export function InvoiceClient() {
             <div className="text-center">
               <p className="mb-8 text-[11px] text-muted">Hormat kami,</p>
               <p className="border-t border-line pt-1 text-[12px] font-bold text-ink">Admin Operasional</p>
-              <p className="text-[10px] text-muted">Suka Jalan RentCar</p>
+              <p className="text-[10px] text-muted">Suka Jalan</p>
             </div>
           </div>
         </article>

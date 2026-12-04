@@ -1,6 +1,7 @@
 import type { Promo } from './types';
 
 export const DRIVER_RATE_PER_DAY = 150000;
+export const MIN_RENTAL_HOURS = 24;
 export const DEPOSIT_RATE = 0.3;
 export const DEFAULT_COMMISSION_RATE = 10;
 
@@ -8,6 +9,17 @@ export function parseDate(value: string): Date | null {
   if (!value) return null;
   const date = new Date(`${value}T00:00:00`);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function rentalHours(start: string, end: string, startTime = '00:00', endTime = '00:00'): number {
+  const a = parseDate(start);
+  const b = parseDate(end);
+  if (!a || !b) return 0;
+  const [sh, sm] = startTime.split(':').map(Number);
+  const [eh, em] = endTime.split(':').map(Number);
+  a.setHours(sh || 0, sm || 0, 0, 0);
+  b.setHours(eh || 0, em || 0, 0, 0);
+  return Math.max(0, b.getTime() - a.getTime()) / 3600000;
 }
 
 export function rentalDays(start: string, end: string, startTime = '00:00', endTime = '00:00'): number {
@@ -107,7 +119,17 @@ export function daysPastDue(due: string, paidAt?: string): number {
   return Math.max(0, diff);
 }
 
-export function invoiceStatus(invoice: { due: string; paidAt?: string }): 'Lunas' | 'Belum Lunas' | 'Overdue' {
-  if (invoice.paidAt) return 'Lunas';
+export function invoiceStatus(invoice: {
+  due: string;
+  paidAt?: string;
+  paidAmount?: number;
+  amount: number;
+}): 'Lunas' | 'Belum Lunas' | 'Overdue' {
+  if (invoice.paidAt || (invoice.paidAmount ?? 0) >= invoice.amount) return 'Lunas';
   return daysPastDue(invoice.due) > 0 ? 'Overdue' : 'Belum Lunas';
+}
+
+export function invoiceOutstanding(invoice: { amount: number; paidAmount?: number; paidAt?: string }): number {
+  if (invoice.paidAt) return 0;
+  return Math.max(0, invoice.amount - (invoice.paidAmount ?? 0));
 }

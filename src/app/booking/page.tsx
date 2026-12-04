@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { BookingClient } from './BookingClient';
 
-export const metadata = { title: 'Booking Mobil · Suka Jalan RentCar' };
+export const metadata = { title: 'Booking Mobil · Suka Jalan' };
 
 export default function BookingPage() {
   return (

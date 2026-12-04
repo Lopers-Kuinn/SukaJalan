@@ -26,7 +26,7 @@ export function ContactForm() {
   if (sent) {
     return (
       <div className="card-surface flex h-full flex-col items-center justify-center p-8 text-center">
-        <span className="grid h-14 w-14 place-items-center rounded-full bg-[#e8f5e9] text-[#2e7d32]">
+        <span className="grid h-14 w-14 place-items-center rounded-[50%] bg-[#e8f5e9] text-[#2e7d32]">
           <Icon name="check-circle" size={28} />
         </span>
         <h2 className="mt-4 text-[21px] font-extrabold text-ink">Pesan tercatat</h2>
@@ -34,7 +34,7 @@ export function ContactForm() {
           Terima kasih, {form.name.split(' ')[0]}. Tim operasional akan menghubungi Anda melalui email atau WhatsApp pada jam kerja.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <a href="https://wa.me/6281234567890" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-[8px] bg-wa px-4 py-2.5 text-[13px] font-bold text-white">
+          <a href="https://wa.me/6281250001234" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-[8px] bg-wa px-4 py-2.5 text-[13px] font-bold text-white">
             <Icon name="whatsapp" size={16} /> Chat sekarang
           </a>
           <button type="button" onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', topic: 'Rental harian', message: '' }); }} className="rounded-[8px] border border-line px-4 py-2.5 text-[13px] font-semibold text-ink hover:border-brand-700 hover:text-brand-700">

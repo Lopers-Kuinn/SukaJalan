@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { calculateQuote, rangesOverlap } from '@/lib/pricing';
+import { calculateQuote, rangesOverlap, rentalHours, MIN_RENTAL_HOURS } from '@/lib/pricing';
 import { addDaysISO, formatDate, formatIDR, todayISO } from '@/lib/format';
 import { PublicShell } from '@/components/PublicShell';
 import { InfoNote, PageBanner, inputClass } from '@/components/Ui';
 import { Icon } from '@/components/Icon';
-import type { Car } from '@/lib/types';
+import type { Car, ServiceType } from '@/lib/types';
 
 const MAX_DOC_SIZE = 2 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
@@ -43,7 +43,8 @@ export function BookingClient() {
     startTime: '09:00',
     endTime: '17:00',
     rentalType: 'Lepas Kunci' as 'Lepas Kunci' | 'Dengan Driver',
-    pickup: 'Kantor RentCar — Kebon Sirih',
+    service: 'Rental Lepas Kunci' as ServiceType,
+    pickup: 'Kantor Suka Jalan — Samarinda',
     destination: '',
     notes: '',
   });
@@ -128,6 +129,11 @@ export function BookingClient() {
       setError('Tanggal selesai harus setelah tanggal dan jam mulai.');
       return;
     }
+    const hours = rentalHours(form.startDate, form.endDate, form.startTime, form.endTime);
+    if (hours < MIN_RENTAL_HOURS) {
+      setError('Durasi sewa minimal 24 jam. Perpanjang tanggal atau jam selesai.');
+      return;
+    }
     if (conflict) {
       setError(`Jadwal bertabrakan dengan booking ${conflict.code}. Pilih tanggal atau unit lain.`);
       return;
@@ -186,6 +192,7 @@ export function BookingClient() {
       startTime: form.startTime,
       endTime: form.endTime,
       rentalType: form.rentalType,
+      service: form.service,
       pickup: form.pickup,
       destination: form.destination,
       notes: form.notes,
@@ -208,19 +215,19 @@ export function BookingClient() {
           <ol className="mb-6 flex flex-wrap items-center gap-2 text-[12px] font-semibold">
             {['Pilih unit & jadwal', 'Data penyewa & dokumen', 'Pembayaran & verifikasi'].map((label, index) => (
               <li key={label} className="flex items-center gap-2">
-                <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${index === 0 ? 'bg-brand-700 text-white' : 'bg-white text-muted ring-1 ring-line'}`}>{index + 1}</span>
+                <span className={`grid h-6 w-6 place-items-center rounded-[50%] text-[11px] font-bold ${index === 0 ? 'bg-brand-700 text-white' : 'bg-white text-muted ring-1 ring-line'}`}>{index + 1}</span>
                 <span className={index === 0 ? 'text-brand-700' : 'text-muted'}>{label}</span>
                 {index < 2 && <Icon name="chevron-right" size={13} className="text-muted-soft" />}
               </li>
             ))}
           </ol>
 
-          <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start xl:gap-8" noValidate>
-            <div className="space-y-5">
+          <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start xl:gap-8" noValidate>
+            <div className="min-w-0 space-y-5">
               {/* Step 1 */}
               <section className="card-surface p-5 lg:p-6">
                 <div className="mb-4 flex items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-[13px] font-extrabold text-white">1</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[50%] bg-brand-700 text-[13px] font-extrabold text-white">1</span>
                   <div>
                     <h2 className="text-[17px] font-extrabold text-ink">Pilih unit & jadwal</h2>
                     <p className="text-[12px] text-muted">Ketersediaan dicek otomatis terhadap booking aktif.</p>
@@ -233,7 +240,7 @@ export function BookingClient() {
                   ))}
                 </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                   <label className="block">
                     <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Tanggal mulai</span>
                     <input className={inputClass} type="date" value={form.startDate} min={todayISO()} onChange={(event) => update('startDate', event.target.value)} />
@@ -254,12 +261,12 @@ export function BookingClient() {
 
                 <div className="mt-4">
                   <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Jenis sewa</span>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
                     {(['Lepas Kunci', 'Dengan Driver'] as const).map((type) => (
                       <button
                         key={type}
                         type="button"
-                        onClick={() => update('rentalType', type)}
+                        onClick={() => setForm((prev) => ({ ...prev, rentalType: type, service: type === 'Lepas Kunci' ? 'Rental Lepas Kunci' : 'Rental Dengan Driver' }))}
                         className={`flex items-center gap-2.5 rounded-[10px] border px-3.5 py-3 text-left transition ${form.rentalType === type ? 'border-brand-700 bg-sky/70' : 'border-line bg-white hover:border-brand-700/40'}`}
                       >
                         <Icon name={type === 'Lepas Kunci' ? 'key' : 'steering'} size={19} className={form.rentalType === type ? 'text-brand-700' : 'text-muted'} />
@@ -270,6 +277,22 @@ export function BookingClient() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div className="mt-4">
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Layanan</span>
+                    <select className={inputClass} value={form.service} onChange={(event) => update('service', event.target.value as ServiceType)}>
+                      <option>Rental Lepas Kunci</option>
+                      <option>Rental Dengan Driver</option>
+                      <option>Airport Transfer</option>
+                      <option>Travel Reguler</option>
+                      <option>Corporate Transport</option>
+                      <option>Wedding Car</option>
+                      <option>Sewa Bus / Hiace</option>
+                    </select>
+                    <span className="mt-1 block text-[10px] text-muted">Layanan transportasi lain tetap memakai kendaraan yang dipilih; admin dapat menyesuaikan quotation. <a href="/layanan" className="font-bold text-brand-700 hover:underline">Lihat layanan &amp; rute →</a></span>
+                  </label>
                 </div>
 
                 {conflict && (
@@ -284,7 +307,7 @@ export function BookingClient() {
               {/* Step 2 */}
               <section className="card-surface p-5 lg:p-6">
                 <div className="mb-4 flex items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-[13px] font-extrabold text-white">2</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[50%] bg-brand-700 text-[13px] font-extrabold text-white">2</span>
                   <div>
                     <h2 className="text-[17px] font-extrabold text-ink">Data penyewa & dokumen</h2>
                     <p className="text-[12px] text-muted">Gunakan data dummy untuk demo. Berkas hanya diakses admin berwenang.</p>
@@ -321,7 +344,7 @@ export function BookingClient() {
                 <div className="mt-4">
                   <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Upload KTP/SIM</span>
                   <label className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed px-4 py-6 text-center transition ${doc ? 'border-[#43a047] bg-[#f4fbf5]' : 'border-line bg-surface hover:border-brand-700/50 hover:bg-sky/40'}`}>
-                    <span className={`grid h-10 w-10 place-items-center rounded-full ${doc ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-white text-brand-700 shadow-soft'}`}>
+                    <span className={`grid h-10 w-10 place-items-center rounded-[50%] ${doc ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-white text-brand-700 sh-soft'}`}>
                       <Icon name={doc ? 'check-circle' : 'upload'} size={20} />
                     </span>
                     {doc ? (
@@ -347,7 +370,7 @@ export function BookingClient() {
               {/* Step 3 */}
               <section className="card-surface p-5 lg:p-6">
                 <div className="mb-4 flex items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-[13px] font-extrabold text-white">3</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[50%] bg-brand-700 text-[13px] font-extrabold text-white">3</span>
                   <div>
                     <h2 className="text-[17px] font-extrabold text-ink">Detail perjalanan & konfirmasi</h2>
                     <p className="text-[12px] text-muted">Informasi ini masuk ke kontrak dan ringkasan WhatsApp.</p>
@@ -358,15 +381,15 @@ export function BookingClient() {
                   <label className="block sm:col-span-2">
                     <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Lokasi penjemputan</span>
                     <select className={inputClass} value={form.pickup} onChange={(event) => update('pickup', event.target.value)}>
-                      <option>Kantor RentCar — Kebon Sirih</option>
-                      <option>Bandara Soekarno-Hatta</option>
-                      <option>Stasiun Gambir</option>
+                      <option>Kantor Suka Jalan — Samarinda</option>
+                      <option>Bandara APT Pranoto (SAMS)</option>
+                      <option>Pelabuhan Samarinda</option>
                       <option>Antar ke alamat penyewa</option>
                     </select>
                   </label>
                   <label className="block sm:col-span-2">
                     <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Tujuan / rute</span>
-                    <input className={inputClass} value={form.destination} onChange={(event) => update('destination', event.target.value)} placeholder="cth. Jakarta — Bandung — Jakarta" />
+                    <input className={inputClass} value={form.destination} onChange={(event) => update('destination', event.target.value)} placeholder="cth. Samarinda — Balikpapan — Samarinda" />
                   </label>
                   <label className="block sm:col-span-2">
                     <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[.08em] text-muted">Catatan tambahan (opsional)</span>
@@ -390,7 +413,7 @@ export function BookingClient() {
             </div>
 
             {/* Summary */}
-            <aside className="lg:sticky lg:top-[88px]">
+            <aside className="min-w-0 lg:sticky lg:top-[88px]">
               <div className="card-surface overflow-hidden">
                 <div className="border-b border-line-soft bg-gradient-to-br from-[#0d47a1] to-[#1565c0] px-5 py-4 text-white">
                   <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#90caf9]">Ringkasan booking</p>
@@ -403,7 +426,7 @@ export function BookingClient() {
                     <SummaryLine label="Mulai" value={`${form.startDate ? formatDate(form.startDate) : '—'} · ${form.startTime}`} />
                     <SummaryLine label="Selesai" value={`${form.endDate ? formatDate(form.endDate) : '—'} · ${form.endTime}`} />
                     <SummaryLine label="Durasi" value={`${quote?.days || 0} hari`} />
-                    <SummaryLine label="Jenis sewa" value={form.rentalType} />
+                    <SummaryLine label="Layanan" value={form.service} />
                   </div>
 
                   <div className="my-3 border-t border-dashed border-line" />
@@ -456,7 +479,7 @@ export function BookingClient() {
                   <button
                     type="submit"
                     disabled={submitting || Boolean(conflict)}
-                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-orange text-[14px] font-extrabold text-white shadow-orange transition hover:bg-orange-strong disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-orange text-[14px] font-extrabold text-white sh-orange transition hover:bg-orange-strong disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? 'Memproses…' : 'Buat Booking'} <Icon name="arrow-right" size={16} />
                   </button>
@@ -495,7 +518,7 @@ function CarOption({ car, selected, onSelect }: { car: Car; selected: boolean; o
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex items-center gap-2.5 rounded-[10px] border px-3 py-2.5 text-left transition ${selected ? 'border-brand-700 bg-sky/70 shadow-soft' : 'border-line bg-white hover:border-brand-700/40'}`}
+      className={`flex items-center gap-2.5 rounded-[10px] border px-3 py-2.5 text-left transition ${selected ? 'border-brand-700 bg-sky/70 sh-soft' : 'border-line bg-white hover:border-brand-700/40'}`}
     >
       <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[8px] ${selected ? 'bg-brand-700 text-white' : 'bg-surface text-brand-700'}`}>
         <Icon name={car.category === 'SUV' ? 'mountain' : car.category === 'Minibus' ? 'bus' : car.category === 'Sedan' ? 'sedan' : 'car'} size={18} />

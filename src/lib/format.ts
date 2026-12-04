@@ -65,8 +65,8 @@ export function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function paymentPaid(booking: { payments: { status: string; amount: number }[] }): number {
-  return booking.payments.filter((p) => p.status === 'Valid').reduce((sum, p) => sum + p.amount, 0);
+export function paymentPaid(booking: { payments: { status: string; amount: number; kind?: string }[] }): number {
+  return booking.payments.filter((p) => p.status === 'Valid' && p.kind !== 'Deposit').reduce((sum, p) => sum + p.amount, 0);
 }
 
 export function initials(name: string): string {

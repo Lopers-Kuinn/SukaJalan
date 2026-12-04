@@ -75,8 +75,8 @@ export function CarArt({
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: `linear-gradient(155deg, ${p.sky} 0%, ${p.ground} 100%)` }}>
       <div className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(circle at 78% 18%, rgba(255,255,255,.9) 0 12%, transparent 12.5%)' }} />
-      <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/35" />
-      <div className="absolute -left-12 bottom-8 h-32 w-32 rounded-full bg-white/25" />
+      <div className="absolute -right-10 -top-14 h-44 w-44 rounded-[50%] bg-white/35" />
+      <div className="absolute -left-12 bottom-8 h-32 w-32 rounded-[50%] bg-white/25" />
       <svg viewBox="0 0 600 330" className={`relative w-full ${compact ? 'h-auto' : 'h-full'}`} role="img" aria-label={`Ilustrasi ${category}`}>
         <defs>
           <linearGradient id={`body-${art}`} x1="0" y1="0" x2="0" y2="1">
@@ -90,8 +90,8 @@ export function CarArt({
         </g>
       </svg>
       {!compact && (
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-[10px] font-semibold tracking-[.16em] text-[#3d5a75] uppercase shadow-soft backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#43a047]" /> Armada terawat · siap jalan
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-[50%] bg-white/85 px-3 py-1.5 text-[10px] font-semibold tracking-[.16em] text-[#3d5a75] uppercase sh-soft backdrop-blur">
+          <span className="h-1.5 w-1.5 rounded-[50%] bg-[#43a047]" /> Armada terawat · siap jalan
         </div>
       )}
     </div>
@@ -101,9 +101,9 @@ export function CarArt({
 export function HeroArt({ className = '' }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
-      <div className="absolute -left-4 top-8 z-20 hidden rounded-[14px] bg-white p-3 shadow-lift sm:block">
+      <div className="absolute -left-4 top-8 z-20 hidden rounded-[14px] bg-white p-3 sh-lift sm:block">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e8f5e9] text-[#2e7d32]">
+          <span className="grid h-9 w-9 place-items-center rounded-[50%] bg-[#e8f5e9] text-[#2e7d32]">
             <IconCheck />
           </span>
           <div>
@@ -112,7 +112,7 @@ export function HeroArt({ className = '' }: { className?: string }) {
           </div>
         </div>
       </div>
-      <div className="absolute -right-3 bottom-10 z-20 rounded-[14px] bg-white px-4 py-3 shadow-lift">
+      <div className="absolute -right-3 bottom-10 z-20 rounded-[14px] bg-white px-4 py-3 sh-lift">
         <div className="flex items-center gap-1 text-[#ffb300]">
           {[0, 1, 2, 3, 4].map((i) => (
             <svg key={i} width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z" /></svg>
@@ -121,7 +121,7 @@ export function HeroArt({ className = '' }: { className?: string }) {
         <p className="mt-1 text-[20px] font-extrabold leading-none text-ink">4.9<span className="text-[12px] font-semibold text-muted">/5</span></p>
         <p className="text-[10px] font-semibold uppercase tracking-[.1em] text-muted">1.200+ ulasan</p>
       </div>
-      <div className="relative overflow-hidden rounded-[24px] border border-white/20 bg-white/10 shadow-lift backdrop-blur-sm">
+      <div className="relative overflow-hidden rounded-[24px] border border-white/20 bg-white/10 sh-lift backdrop-blur-sm">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(255,255,255,.35),transparent_45%)]" />
         <CarArt art={2} category="SUV" className="aspect-[1.22/1] w-full" compact />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b3488]/70 to-transparent" />
@@ -130,7 +130,7 @@ export function HeroArt({ className = '' }: { className?: string }) {
             <p className="text-[10px] font-bold uppercase tracking-[.16em] text-white/65">Favorit minggu ini</p>
             <p className="text-[17px] font-extrabold text-white">Toyota Fortuner</p>
           </div>
-          <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand-900">Mulai Rp 900rb</span>
+          <span className="rounded-[50%] bg-white/90 px-3 py-1 text-[11px] font-bold text-brand-900">Mulai Rp 900rb</span>
         </div>
       </div>
     </div>

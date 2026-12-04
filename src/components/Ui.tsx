@@ -45,17 +45,29 @@ export function SectionHeading({
   light?: boolean;
 }) {
   return (
-    <div className={align === 'center' ? 'mx-auto max-w-[640px] text-center' : 'max-w-[680px]'}>
+    <div className={align === 'center' ? 'w-full text-center' : 'max-w-[680px]'}>
       {eyebrow && (
         light ? (
-          <p className="mb-3 text-[12px] font-semibold uppercase tracking-[.5px] text-[#90caf9]">{eyebrow}</p>
+          <p className="mb-3 text-[12px] font-bold uppercase tracking-[.16em] text-[#90caf9]">{eyebrow}</p>
         ) : (
-          <span className="mb-3 inline-block rounded-[20px] bg-sky px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[.5px] text-brand-700">{eyebrow}</span>
+          <span className="mb-0 inline-block rounded-[20px] bg-sky px-[14px] py-[6px] text-[12px] font-semibold uppercase leading-[17px] tracking-[.5px] text-brand-700">
+            {eyebrow}
+          </span>
         )
       )}
-      <h2 className={`text-[28px] font-extrabold leading-[1.18] max-[767px]:text-[28px] lg:text-[34px] ${light ? 'text-white' : 'text-brand-900'}`}>{title}</h2>
+      <h2
+        className={`mt-[13px] text-[28px] font-extrabold leading-[1.18] lg:text-[34px] ${
+          light ? 'text-white' : 'text-brand-900'
+        }`}
+      >
+        {title}
+      </h2>
       {subtitle && (
-        <p className={`mt-3 text-[16px] leading-relaxed ${light ? 'text-white/75' : 'text-muted'} ${align === 'center' ? 'mx-auto max-w-[600px]' : ''}`}>
+        <p
+          className={`mt-2 text-[16px] leading-[1.5] ${light ? 'text-white/75' : 'text-muted'} ${
+            align === 'center' ? 'mx-auto max-w-[600px]' : ''
+          }`}
+        >
           {subtitle}
         </p>
       )}
@@ -72,8 +84,8 @@ const carStatusStyle: Record<CarStatus, string> = {
 
 export function CarStatusBadge({ status, className = '' }: { status: CarStatus; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] ${carStatusStyle[status]} ${className}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" /> {status}
+    <span className={`inline-flex items-center gap-1.5 rounded-[50%] border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] ${carStatusStyle[status]} ${className}`}>
+      <span className="h-1.5 w-1.5 rounded-[50%] bg-current" /> {status}
     </span>
   );
 }
@@ -88,8 +100,8 @@ const bookingStatusStyle: Record<BookingStatus, string> = {
 
 export function BookingStatusBadge({ status, className = '' }: { status: BookingStatus; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${bookingStatusStyle[status]} ${className}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" /> {status}
+    <span className={`inline-flex items-center gap-1.5 rounded-[50%] border px-2.5 py-1 text-[11px] font-bold ${bookingStatusStyle[status]} ${className}`}>
+      <span className="h-1.5 w-1.5 rounded-[50%] bg-current" /> {status}
     </span>
   );
 }
@@ -102,8 +114,8 @@ const payStatusStyle: Record<PaymentStatus, string> = {
 
 export function PaymentStatusBadge({ status, className = '' }: { status: PaymentStatus; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${payStatusStyle[status]} ${className}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" /> {status}
+    <span className={`inline-flex items-center gap-1.5 rounded-[50%] border px-2.5 py-1 text-[11px] font-semibold ${payStatusStyle[status]} ${className}`}>
+      <span className="h-1.5 w-1.5 rounded-[50%] bg-current" /> {status}
     </span>
   );
 }
@@ -117,17 +129,17 @@ const verifyStyle: Record<VerificationStatus, string> = {
 
 export function VerificationBadge({ status, className = '' }: { status: VerificationStatus; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${verifyStyle[status]} ${className}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" /> {status}
+    <span className={`inline-flex items-center gap-1.5 rounded-[50%] border px-2.5 py-1 text-[11px] font-semibold ${verifyStyle[status]} ${className}`}>
+      <span className="h-1.5 w-1.5 rounded-[50%] bg-current" /> {status}
     </span>
   );
 }
 
 export function Stars({ value = 5, size = 14 }: { value?: number; size?: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5 text-[#ffb300]" aria-label={`Rating ${value} dari 5`}>
+    <span className="inline-flex items-center gap-[3px] text-[#ffc107]" aria-label={`Rating ${value} dari 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name="star" size={size} filled className={i <= value ? '' : 'opacity-25'} />
+        <Icon key={i} name="star" size={size} filled className={i <= value ? '' : 'text-[#dfe6ee]'} />
       ))}
     </span>
   );
@@ -152,7 +164,7 @@ export function InfoNote({ children, tone = 'info' }: { children: React.ReactNod
 export function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
   return (
     <div className="card-surface flex flex-col items-center justify-center px-6 py-14 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-sky text-brand-700">
+      <span className="grid h-14 w-14 place-items-center rounded-[50%] bg-sky text-brand-700">
         <Icon name="search" size={26} />
       </span>
       <h3 className="mt-4 text-[19px] font-bold text-ink">{title}</h3>
@@ -177,7 +189,7 @@ export const inputClass =
 export const btnPrimary =
   'inline-flex items-center justify-center gap-2 rounded-[8px] bg-brand-700 px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-brand-800 focus-ring disabled:cursor-not-allowed disabled:opacity-50';
 export const btnOrange =
-  'inline-flex items-center justify-center gap-2 rounded-[8px] bg-orange px-4 py-2.5 text-[14px] font-bold text-white shadow-orange transition hover:bg-orange-strong focus-ring disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-[8px] bg-orange px-4 py-2.5 text-[14px] font-bold text-white sh-orange transition hover:bg-orange-strong focus-ring disabled:cursor-not-allowed disabled:opacity-50';
 export const btnYellow =
   'inline-flex items-center justify-center gap-2 rounded-[8px] bg-warning px-4 py-2.5 text-[14px] font-bold text-black transition hover:brightness-95 focus-ring';
 export const btnGreen =

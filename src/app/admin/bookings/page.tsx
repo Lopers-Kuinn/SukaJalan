@@ -70,7 +70,7 @@ export default function AdminBookingsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'transaksi-rentcar.csv';
+    link.download = 'transaksi-sukajalan.csv';
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -160,7 +160,7 @@ export default function AdminBookingsPage() {
                     <tr key={booking.code} className="transition hover:bg-surface/50">
                       <td className="px-4 py-3">
                         <Link href={`/admin/bookings/detail?code=${encodeURIComponent(booking.code)}`} className="font-mono text-[11px] font-bold text-brand-700 hover:underline">{booking.code}</Link>
-                        <p className="text-[9px] text-muted">{booking.rentalType}</p>
+                        <p className="text-[9px] text-muted">{booking.service || booking.rentalType}</p>
                       </td>
                       <td className="px-4 py-3">
                         <p className="font-semibold text-ink">{booking.customerName}</p>
@@ -221,5 +221,5 @@ function PaymentBadge({ label }: { label: Exclude<PaymentFilter, 'Semua'> }) {
     'Menunggu Verifikasi': 'bg-[#fff8e1] text-[#b26a00]',
     'Belum Bayar': 'bg-[#fdecea] text-[#c62828]',
   };
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${styles[label]}`}>{label}</span>;
+  return <span className={`inline-flex rounded-[50%] px-2 py-0.5 text-[10px] font-semibold ${styles[label]}`}>{label}</span>;
 }

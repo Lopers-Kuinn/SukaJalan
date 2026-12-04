@@ -5,16 +5,17 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { formatDate, formatDateTime, formatIDR } from '@/lib/format';
-import { paidTotal, pendingTotal, handoverReadiness } from '@/lib/readiness';
+import { depositTotal, paidTotal, pendingTotal, handoverReadiness } from '@/lib/readiness';
 import { AdminShell } from '@/components/AdminShell';
 import { BookingStatusBadge, CarStatusBadge, EmptyState, InfoNote, PaymentStatusBadge, VerificationBadge } from '@/components/Ui';
 import { Icon } from '@/components/Icon';
 import type { Contract, Payment, VerificationStatus } from '@/lib/types';
+import { bookingSummaryText, waLink } from '@/lib/whatsapp';
 
 export function BookingDetailClient() {
   const params = useSearchParams();
   const code = (params.get('code') || '').toUpperCase();
-  const { state, hydrated, getBooking, getCar, getRenter, verifyPayment, reviewRenter, updateBookingStatus, updateCarStatus, saveContract, completeHandover, completeReturn } = useStore();
+  const { state, hydrated, getBooking, getCar, getRenter, verifyPayment, reviewRenter, updateBookingStatus, updateCarStatus, saveContract, completeHandover, completeReturn, updateQuotation, addPayment } = useStore();
   const booking = getBooking(code);
   const car = booking ? getCar(booking.carId) : undefined;
   const renter = booking ? getRenter(booking.renterId) : undefined;
@@ -26,6 +27,9 @@ export function BookingDetailClient() {
   const [renterNote, setRenterNote] = useState('');
   const [needsMaintenance, setNeedsMaintenance] = useState(false);
   const [photoError, setPhotoError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [quoteDraft, setQuoteDraft] = useState({ dailyRate: 0, driverFee: 0, discount: 0, note: '' });
+  const [payForm, setPayForm] = useState({ kind: 'Pelunasan' as 'DP' | 'Pelunasan', method: 'Transfer Bank' as 'Transfer Bank' | 'QRIS', amount: 0 });
 
   useEffect(() => {
     if (booking) {
@@ -33,6 +37,8 @@ export function BookingDetailClient() {
       setRenterNote('');
       setNotice('');
       setError('');
+      setQuoteDraft({ dailyRate: booking.dailyRate, driverFee: booking.driverFee, discount: booking.discount, note: booking.quoteNote || '' });
+      setPayForm((prev) => ({ ...prev, amount: Math.max(0, booking.total - paidTotal(booking)) }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [booking?.code, booking?.contract.status, booking?.status]);
@@ -59,6 +65,7 @@ export function BookingDetailClient() {
   }
 
   const paid = paidTotal(booking);
+  const depositPaid = depositTotal(booking);
   const pending = pendingTotal(booking);
   const outstanding = Math.max(0, booking.total - paid);
   const checks = handoverReadiness(booking, renter);
@@ -141,11 +148,12 @@ export function BookingDetailClient() {
         </div>
       )}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <InfoTile label="Status booking" value={<BookingStatusBadge status={booking.status} />} />
         <InfoTile label="Verifikasi penyewa" value={<VerificationBadge status={renter?.verificationStatus || 'Menunggu'} />} />
-        <InfoTile label="Pembayaran valid" value={<span className="text-[15px] font-extrabold text-ink">{formatIDR(paid)}</span>} note={pending > 0 ? `${formatIDR(pending)} menunggu verifikasi` : `Sisa ${formatIDR(outstanding)}`} />
+        <InfoTile label="Pembayaran sewa" value={<span className="text-[15px] font-extrabold text-ink">{formatIDR(paid)}</span>} note={pending > 0 ? `${formatIDR(pending)} menunggu verifikasi` : `Sisa ${formatIDR(outstanding)}`} />
         <InfoTile label="Total tagihan" value={<span className="text-[15px] font-extrabold text-brand-900">{formatIDR(booking.total)}</span>} note={`DP ${formatIDR(booking.dpAmount)} · ${booking.days} hari`} />
+        <InfoTile label="Deposit jaminan" value={<span className="text-[15px] font-extrabold text-ink">{formatIDR(depositPaid || booking.contract.deposit)}</span>} note="Dicatat terpisah dari sewa" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,.65fr)]">
@@ -158,13 +166,14 @@ export function BookingDetailClient() {
             </div>
             <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
               <Field label="Unit" value={car ? `${car.name} (${car.plate})` : '—'} />
-              <Field label="Jenis sewa" value={booking.rentalType} />
+              <Field label="Jenis layanan" value={booking.service || booking.rentalType} />
               <Field label="Penjemputan" value={booking.pickup} />
               <Field label="Tujuan" value={booking.destination || '—'} />
               <Field label="Mulai" value={`${formatDate(booking.startDate)} · ${booking.startTime}`} />
               <Field label="Selesai" value={`${formatDate(booking.endDate)} · ${booking.endTime}`} />
               <Field label="Penyewa" value={`${booking.customerName} · ${booking.phone}`} />
               <Field label="Email" value={booking.email} />
+              {booking.corporateId && <Field label="Korporat" value={state.corporates.find((item) => item.id === booking.corporateId)?.company || '—'} />}
               {booking.notes && <div className="sm:col-span-2"><Field label="Catatan penyewa" value={booking.notes} /></div>}
             </div>
             <div className="border-t border-line-soft bg-surface/60 px-5 py-4">
@@ -177,7 +186,51 @@ export function BookingDetailClient() {
                 <CostLine label="Dibayar valid" value={formatIDR(paid)} />
                 <CostLine label="Sisa tagihan" value={formatIDR(outstanding)} bold />
                 {isOwner && <CostLine label={`Komisi ${booking.commissionRate}%`} value={formatIDR(booking.commissionAmount)} accent="text-[#6a1b9a]" />}
+                {booking.quoteNote && <p className="mt-1 max-w-[360px] text-right text-[10px] italic text-muted">{booking.quoteNote}</p>}
               </div>
+            </div>
+          </section>
+
+          {/* Quotation (FR-05 / FR-06) */}
+          <section className="card-surface overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
+              <div>
+                <h2 className="text-[14px] font-extrabold text-ink">Quotation admin</h2>
+                <p className="text-[10px] text-muted">Sesuaikan tarif dan diskon; nilai tersimpan pada transaksi ini saja.</p>
+              </div>
+              {booking.quoteNote && <span className="rounded-[50%] bg-[#e8f5e9] px-2 py-0.5 text-[9px] font-bold text-[#2e7d32]">Quotation tersimpan</span>}
+            </div>
+            <div className="grid gap-3 px-5 py-4 sm:grid-cols-4">
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-[.08em] text-muted">Tarif harian</span>
+                <input type="number" min={0} value={quoteDraft.dailyRate} onChange={(event) => setQuoteDraft({ ...quoteDraft, dailyRate: Number(event.target.value) })} className="w-full rounded-[7px] border border-line px-2.5 py-2 text-[12px] focus:border-brand-700 focus:outline-none" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-[.08em] text-muted">Biaya driver</span>
+                <input type="number" min={0} value={quoteDraft.driverFee} onChange={(event) => setQuoteDraft({ ...quoteDraft, driverFee: Number(event.target.value) })} className="w-full rounded-[7px] border border-line px-2.5 py-2 text-[12px] focus:border-brand-700 focus:outline-none" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-[.08em] text-muted">Diskon</span>
+                <input type="number" min={0} value={quoteDraft.discount} onChange={(event) => setQuoteDraft({ ...quoteDraft, discount: Number(event.target.value) })} className="w-full rounded-[7px] border border-line px-2.5 py-2 text-[12px] focus:border-brand-700 focus:outline-none" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-[.08em] text-muted">Catatan quotation</span>
+                <input value={quoteDraft.note} onChange={(event) => setQuoteDraft({ ...quoteDraft, note: event.target.value })} placeholder="mis. paket corporate" className="w-full rounded-[7px] border border-line px-2.5 py-2 text-[12px] focus:border-brand-700 focus:outline-none" />
+              </label>
+            </div>
+            <div className="border-t border-line-soft bg-surface/60 px-5 py-3">
+              <button
+                type="button"
+                disabled={isOwner}
+                onClick={() => {
+                  const result = updateQuotation(booking.code, quoteDraft);
+                  flash(result.ok ? 'Quotation tersimpan dan terlihat oleh penyewa.' : result.error || 'Gagal menyimpan quotation.', !result.ok);
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-brand-700 px-3.5 text-[12px] font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Icon name="document" size={14} /> Simpan quotation
+              </button>
+              <span className="ml-2 text-[10px] text-muted">Total kini {formatIDR(booking.total)} · DP dapat berubah setelah disimpan.</span>
             </div>
           </section>
 
@@ -196,6 +249,45 @@ export function BookingDetailClient() {
                 ))}
               </ul>
             )}
+            {!isOwner && (
+              <div className="flex flex-wrap items-end gap-1.5 border-t border-line-soft bg-surface/60 px-5 py-3">
+                <label className="block">
+                  <span className="mb-1 block text-[9px] font-bold uppercase tracking-[.08em] text-muted">Catat pembayaran</span>
+                  <select aria-label="Jenis pembayaran manual" value={payForm.kind} onChange={(event) => setPayForm({ ...payForm, kind: event.target.value as 'DP' | 'Pelunasan' })} className="rounded-[6px] border border-line bg-white px-2 py-1.5 text-[10px]">
+                    <option value="DP">DP</option>
+                    <option value="Pelunasan">Pelunasan</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[9px] font-bold uppercase tracking-[.08em] text-muted">Metode</span>
+                  <select aria-label="Metode pembayaran manual" value={payForm.method} onChange={(event) => setPayForm({ ...payForm, method: event.target.value as 'Transfer Bank' | 'QRIS' })} className="rounded-[6px] border border-line bg-white px-2 py-1.5 text-[10px]">
+                    <option>Transfer Bank</option>
+                    <option>QRIS</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[9px] font-bold uppercase tracking-[.08em] text-muted">Nominal</span>
+                  <input aria-label="Nominal pembayaran manual" type="number" min={1} value={payForm.amount || ''} onChange={(event) => setPayForm({ ...payForm, amount: Number(event.target.value) })} className="w-[120px] rounded-[6px] border border-line bg-white px-2 py-1.5 text-[10px]" />
+                </label>
+                <button type="button" aria-label="Simpan pembayaran manual" onClick={() => {
+                  const result = addPayment(booking.code, { kind: payForm.kind, method: payForm.method, amount: payForm.amount, proofName: 'pembayaran-manual.pdf', proofType: 'application/pdf', proofSize: 100000 });
+                  flash(result.ok ? 'Pembayaran dicatat, menunggu verifikasi.' : result.error || 'Gagal mencatat pembayaran.', !result.ok);
+                }} className="inline-flex h-8 items-center gap-1 rounded-[6px] bg-brand-700 px-2.5 text-[10px] font-bold text-white">
+                  <Icon name="wallet" size={11} /> Simpan
+                </button>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft bg-surface/60 px-5 py-3 text-[11px]">
+              <span className="text-muted">Deposit jaminan diterima: <strong className="text-ink">{formatIDR(depositPaid)}</strong> dari kewajiban {formatIDR(booking.contract.deposit)}</span>
+              {depositPaid < booking.contract.deposit && (
+                <button type="button" onClick={() => {
+                  const result = addPayment(booking.code, { kind: 'Deposit', method: 'Transfer Bank', amount: booking.contract.deposit, proofName: 'deposit-manual.pdf', proofType: 'application/pdf', proofSize: 120000 });
+                  flash(result.ok ? 'Deposit dicatat dan menunggu verifikasi.' : result.error || 'Gagal mencatat deposit.', !result.ok);
+                }} className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-line bg-white px-2.5 text-[10px] font-bold text-brand-700 hover:border-brand-700">
+                  <Icon name="check" size={11} /> Catat deposit
+                </button>
+              )}
+            </div>
             {booking.payments.some((payment) => payment.status === 'Menunggu Verifikasi') && (
               <div className="border-t border-line-soft bg-[#fff8e1] px-5 py-2.5 text-[11px] text-[#8a5a00]">
                 Periksa nominal, metode, dan bukti sebelum menyatakan valid. Penolakan wajib menyertakan alasan.
@@ -222,6 +314,7 @@ export function BookingDetailClient() {
               <div className="mt-2 flex flex-wrap gap-2">
                 <Readiness ok={checks.renterApproved} label="Verifikasi penyewa" />
                 <Readiness ok={checks.dpPaid} label="DP valid" />
+                <Readiness ok={checks.fullyPaid} label="Sewa lunas" />
                 <Readiness ok={checks.odoFilled} label="Odometer & BBM" />
                 <Readiness ok={checks.checklistFilled} label="Checklist kondisi" />
                 <Readiness ok={checks.photosAttached} label="Foto dokumentasi" />
@@ -263,10 +356,10 @@ export function BookingDetailClient() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={runHandover} className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-brand-700 px-3.5 text-[12px] font-bold text-white hover:bg-brand-800">
+                  <button type="button" disabled={isOwner} onClick={runHandover} className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-brand-700 px-3.5 text-[12px] font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-40">
                     <Icon name="key" size={14} /> Simpan &amp; Serahkan Unit
                   </button>
-                  <button type="button" onClick={() => { saveContract(booking.code, draft); flash('Draft kontrak disimpan.'); }} className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-line px-3.5 text-[12px] font-semibold text-ink hover:border-brand-700 hover:text-brand-700">
+                  <button type="button" disabled={isOwner} onClick={() => { saveContract(booking.code, draft); flash('Draft kontrak disimpan.'); }} className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-line px-3.5 text-[12px] font-semibold text-ink hover:border-brand-700 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40">
                     Simpan draft
                   </button>
                   {!checks.ready && <span className="text-[10px] text-[#b26a00]">Lengkapi semua syarat sebelum serah terima.</span>}
@@ -323,7 +416,7 @@ export function BookingDetailClient() {
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <button type="button" onClick={runReturn} className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#2e7d32] px-3.5 text-[12px] font-bold text-white hover:brightness-95">
+                    <button type="button" disabled={isOwner} onClick={runReturn} className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#2e7d32] px-3.5 text-[12px] font-bold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40">
                       <Icon name="check-circle" size={14} /> Selesaikan Pengembalian
                     </button>
                     <label className="inline-flex items-center gap-1.5 text-[11px] text-muted">
@@ -419,6 +512,32 @@ export function BookingDetailClient() {
           </section>
 
           <section className="card-surface p-5">
+            <h2 className="text-[14px] font-extrabold text-ink">Format pesan WhatsApp</h2>
+            <p className="mt-0.5 text-[10px] text-muted">Ringkasan siap diteruskan ke grup operasional/driver.</p>
+            <pre className="mt-2 max-h-[190px] overflow-auto whitespace-pre-wrap rounded-[8px] bg-surface p-2.5 font-sans text-[10px] leading-relaxed text-muted">{bookingSummaryText(booking, car, renter?.verificationStatus)}</pre>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(bookingSummaryText(booking, car, renter?.verificationStatus));
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2000);
+                  } catch {
+                    flash('Browser menolak akses clipboard. Salin teks secara manual.', true);
+                  }
+                }}
+                className="inline-flex h-8 items-center justify-center gap-1 rounded-[6px] border border-line bg-white text-[10px] font-bold text-ink hover:border-brand-700"
+              >
+                <Icon name={copied ? 'check' : 'copy'} size={11} /> {copied ? 'Tersalin' : 'Salin teks'}
+              </button>
+              <a href={waLink(bookingSummaryText(booking, car, renter?.verificationStatus))} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center justify-center gap-1 rounded-[6px] bg-wa text-[10px] font-bold text-white">
+                <Icon name="whatsapp" size={11} /> Buka WA
+              </a>
+            </div>
+          </section>
+
+          <section className="card-surface p-5">
             <h2 className="text-[14px] font-extrabold text-ink">Ubah status booking</h2>
             <p className="mt-0.5 text-[10px] text-muted">Gunakan serah terima untuk status Berjalan. Pembatalan membebaskan unit.</p>
             <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -426,7 +545,7 @@ export function BookingDetailClient() {
                 <button
                   key={status}
                   type="button"
-                  disabled={booking.status === status}
+                  disabled={booking.status === status || isOwner}
                   onClick={() => {
                     if (status === 'Dibatalkan' && !window.confirm('Batalkan booking ini? Unit akan dibebaskan.')) return;
                     updateBookingStatus(booking.code, status);
@@ -491,7 +610,7 @@ function CostLine({ label, value, bold = false, accent = '' }: { label: string; 
 
 function Readiness({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${ok ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#fff8e1] text-[#b26a00]'}`}>
+    <span className={`inline-flex items-center gap-1 rounded-[50%] px-2 py-0.5 text-[10px] font-semibold ${ok ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#fff8e1] text-[#b26a00]'}`}>
       <Icon name={ok ? 'check' : 'alert'} size={11} /> {label}
     </span>
   );

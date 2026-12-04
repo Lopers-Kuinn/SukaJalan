@@ -7,7 +7,8 @@ export type IconName =
   | 'wallet' | 'id-card' | 'handshake' | 'building' | 'history' | 'search' | 'filter' | 'clock'
   | 'fuel' | 'gauge' | 'settings' | 'plus' | 'alert' | 'download' | 'qr' | 'bank' | 'copy'
   | 'chevron-down' | 'chevron-right' | 'user' | 'lock' | 'eye' | 'trash' | 'refresh' | 'spark'
-  | 'route' | 'key' | 'steering' | 'info' | 'external' | 'camera' | 'document' | 'chart';
+  | 'route' | 'key' | 'steering' | 'info' | 'external' | 'camera' | 'document' | 'chart'
+  | 'folder' | 'palette' | 'login' | 'tag-off' | 'star-half' | 'target' | 'flag' | 'heart' | 'monitor';
 
 const paths: Record<IconName, React.ReactNode> = {
   star: <path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.3l6-.8L12 3Z" />,
@@ -68,6 +69,15 @@ const paths: Record<IconName, React.ReactNode> = {
   camera: <><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13" r="3.5" /></>,
   document: <><path d="M6 2h8l5 5v15H6V2Z" /><path d="M14 2v6h6M9 13h7M9 17h7M9 9h2" /></>,
   chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />,
+  palette: <><path d="M12 3a9 9 0 1 0 0 18c1.7 0 2.4-1.1 2.4-2.1 0-.7-.3-1.2-.7-1.6-.4-.5-.6-.9-.6-1.4 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-3.9-4-7.1-9-7.1Z" /><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none" /><circle cx="10" cy="7.5" r="1" fill="currentColor" stroke="none" /><circle cx="14.5" cy="7.5" r="1" fill="currentColor" stroke="none" /></>,
+  login: <><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" /></>,
+  'tag-off': <><path d="m20 13-7 7L4 11V4h7l9 9Z" /><path d="m9 9 4 4" /></>,
+  'star-half': <path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.3l6-.8L12 3Z" />,
+  target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /></>,
+  flag: <><path d="M5 21V4M5 5h9l-1 3 1 3H5" /><path d="M14 5h5l-1 3 1 3h-5" /></>,
+  heart: <path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7 3c0 4.9-7 9.3-7 9.3Z" />,
+  monitor: <><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M9 20h6M12 16v4" /></>,
 };
 
 export function Icon({

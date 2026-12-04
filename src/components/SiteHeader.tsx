@@ -15,14 +15,14 @@ const navItems = [
   { href: '/kontak', label: 'Kontak' },
 ];
 
-const WA = 'https://wa.me/6281234567890';
+const WA = 'https://wa.me/6281250001234';
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="StarRentCar — Beranda">
+    <Link href="/" className="flex shrink-0 items-center gap-[10px]" aria-label="Suka Jalan — Beranda">
       <Icon name="car" size={compact ? 23 : 26} className="text-brand-700" />
-      <span className={`font-bold tracking-[-0.02em] text-brand-900 ${compact ? 'text-[19px]' : 'text-[22px]'}`}>
-        StarRentCar
+      <span className={`font-bold leading-[1.2] tracking-[-0.02em] text-brand-900 ${compact ? 'text-[19px]' : 'text-[22px]'}`}>
+        Suka Jalan
       </span>
     </Link>
   );
@@ -49,49 +49,47 @@ export function SiteHeader() {
     <div className="sticky top-0 z-50 bg-white shadow-[0_2px_8px_rgba(0,0,0,.06)]">
       <nav className="px-0 py-[14px]" aria-label="Navigasi utama">
         <div className="container-site flex min-h-[40px] items-center justify-between gap-3">
-        <Brand />
+          <Brand />
 
-        <div className="hidden flex-1 items-center justify-center gap-1 lg:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`rounded-[8px] px-3.5 py-2 text-[16px] font-medium transition-colors ${
-                active(item.href)
-                  ? 'bg-sky text-brand-700'
-                  : 'text-ink hover:bg-surface hover:text-brand-700'
-              }`}
+          <div className="hidden flex-1 items-center justify-center gap-[4px] lg:flex">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex h-10 items-center rounded-[8px] px-[14px] text-[16px] font-medium leading-[1.5] transition-colors ${
+                  active(item.href) ? 'bg-sky text-brand-700' : 'text-ink hover:bg-surface hover:text-brand-700'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-[8px]">
+            <a
+              href={WA}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden h-10 items-center gap-[7px] rounded-[8px] bg-wa px-[14px] text-[16px] font-semibold text-white transition hover:brightness-95 lg:inline-flex"
             >
-              {item.label}
+              <Icon name="whatsapp" size={17} /> WhatsApp
+            </a>
+            <Link
+              href="/admin/login"
+              className="hidden h-10 items-center gap-[6px] rounded-[8px] bg-brand-700 px-[18px] text-[16px] font-semibold text-white transition hover:bg-brand-800 lg:inline-flex"
+            >
+              <Icon name="login" size={16} /> Login
             </Link>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <a
-            href={WA}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-2 rounded-[8px] bg-wa px-4 py-2 text-[16px] font-semibold text-white shadow-soft transition hover:brightness-95 lg:inline-flex"
-          >
-            <Icon name="whatsapp" size={17} /> WhatsApp
-          </a>
-          <Link
-            href="/admin/login"
-            className="hidden items-center gap-1.5 rounded-[8px] bg-brand-700 px-5 py-2 text-[16px] font-semibold text-white transition hover:bg-brand-800 lg:inline-flex"
-          >
-            Login
-          </Link>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="grid h-10 w-10 place-items-center rounded-[8px] border border-line text-ink transition hover:bg-surface lg:hidden"
-            aria-label="Buka menu navigasi"
-            aria-expanded={open}
-          >
-            <Icon name="menu" size={22} />
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="grid h-10 w-10 place-items-center rounded-[8px] border border-brand-700 text-brand-700 transition hover:bg-surface lg:hidden"
+              aria-label="Buka menu navigasi"
+              aria-expanded={open}
+            >
+              <Icon name="menu" size={22} />
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -140,8 +138,14 @@ export function SiteHeader() {
               <div className="my-4 border-t border-line-soft" />
               <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-muted">Akun &amp; bantuan</p>
               <div className="flex flex-col gap-1">
+                <Link href="/layanan" onClick={() => setOpen(false)} className="rounded-[8px] px-3 py-2.5 text-[14px] text-ink hover:bg-surface">
+                  Layanan &amp; Rute Transportasi
+                </Link>
                 <Link href="/booking/lacak" onClick={() => setOpen(false)} className="rounded-[8px] px-3 py-2.5 text-[14px] text-ink hover:bg-surface">
                   Cek Status Booking
+                </Link>
+                <Link href="/akun" onClick={() => setOpen(false)} className="rounded-[8px] px-3 py-2.5 text-[14px] text-ink hover:bg-surface">
+                  Portal Penyewa (KTP/SIM &amp; Invoice)
                 </Link>
                 <Link href="/admin/login" onClick={() => setOpen(false)} className="rounded-[8px] px-3 py-2.5 text-[14px] text-ink hover:bg-surface">
                   Login Admin / Owner

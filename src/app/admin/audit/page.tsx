@@ -48,7 +48,7 @@ export default function AdminAuditPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'audit-log-rentcar.csv';
+    link.download = 'audit-log-sukajalan.csv';
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -99,14 +99,14 @@ export default function AdminAuditPage() {
           <div className="space-y-5 px-4 pb-5 lg:px-5">
             {grouped.map(([date, entries]) => (
               <section key={date}>
-                <p className="sticky top-[60px] z-10 mb-2 inline-flex rounded-full border border-line bg-white px-2.5 py-1 text-[10px] font-bold text-muted">
+                <p className="sticky top-[60px] z-10 mb-2 inline-flex rounded-[50%] border border-line bg-white px-2.5 py-1 text-[10px] font-bold text-muted">
                   {formatDateTime(`${date}T00:00:00`).split(',')[0]}
                 </p>
                 <ol className="space-y-0">
                   {entries.map((entry, index) => (
                     <li key={entry.id} className="flex gap-3">
                       <div className="flex flex-col items-center">
-                        <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface text-brand-700">
+                        <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-[50%] bg-surface text-brand-700">
                           <Icon name={entry.action.includes('tolak') || entry.action.includes('tidak') ? 'x' : entry.action.includes('bayar') ? 'wallet' : entry.action.includes('penyewa') ? 'id-card' : entry.action.includes('terima') ? 'key' : entry.action.includes('invoice') ? 'document' : 'history'} size={13} />
                         </span>
                         {index < entries.length - 1 && <span className="my-0.5 w-px flex-1 bg-line" />}

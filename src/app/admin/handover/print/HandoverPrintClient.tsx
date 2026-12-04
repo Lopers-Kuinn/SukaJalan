@@ -25,7 +25,7 @@ export function HandoverPrintClient() {
     return (
       <div className="grid min-h-screen place-items-center bg-surface p-4">
         <div className="card-surface max-w-[440px] p-7 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-sky text-brand-700"><Icon name="lock" size={22} /></span>
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-[50%] bg-sky text-brand-700"><Icon name="lock" size={22} /></span>
           <h1 className="mt-3 text-[20px] font-extrabold text-ink">Akses terbatas</h1>
           <p className="mt-1 text-[12px] text-muted">Dokumen serah terima hanya dapat dibuka admin atau owner.</p>
           <Link href="/admin/login" className="mt-4 inline-flex h-9 items-center justify-center rounded-[8px] bg-brand-700 px-4 text-[12px] font-bold text-white">Masuk dashboard</Link>
@@ -60,7 +60,7 @@ export function HandoverPrintClient() {
             <Icon name="arrow-left" size={14} /> Kembali ke transaksi
           </Link>
           <div className="flex items-center gap-2">
-            {!final && <span className="rounded-full bg-[#fff8e1] px-2.5 py-1 text-[10px] font-bold text-[#b26a00]">Draf — belum final</span>}
+            {!final && <span className="rounded-[50%] bg-[#fff8e1] px-2.5 py-1 text-[10px] font-bold text-[#b26a00]">Draf — belum final</span>}
             <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-[8px] bg-brand-700 px-3.5 py-2 text-[12px] font-bold text-white">
               <Icon name="printer" size={14} /> Cetak / PDF
             </button>
@@ -79,9 +79,9 @@ export function HandoverPrintClient() {
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-brand-900 text-white"><Icon name="key" size={23} /></span>
               <div>
-                <p className="text-[19px] font-extrabold tracking-[-0.02em] text-brand-900">Suka Jalan RentCar</p>
+                <p className="text-[19px] font-extrabold tracking-[-0.02em] text-brand-900">Suka Jalan</p>
                 <p className="text-[9px] font-bold uppercase tracking-[.16em] text-muted">Rental &amp; Transportasi</p>
-                <p className="mt-0.5 text-[9px] text-muted">Jl. Kebon Sirih No. 1, Jakarta Pusat 10110 · 021-5555-8888</p>
+                <p className="mt-0.5 text-[9px] text-muted">Jl. Ahmad Yani No. 10, Samarinda 75111 · 0541-700123</p>
               </div>
             </div>
             <div className="text-right">
@@ -95,9 +95,9 @@ export function HandoverPrintClient() {
           <section className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">Pihak pertama (Rental)</p>
-              <p className="mt-1 text-[12px] font-bold text-ink">PT Suka Jalan RentCar</p>
+              <p className="mt-1 text-[12px] font-bold text-ink">CV. Suka Jalan Indonesia</p>
               <p className="text-[10px] leading-relaxed text-muted">Diwakili oleh {session?.name || 'Admin Operasional'} ({session?.role || 'admin'})</p>
-              <p className="text-[10px] text-muted">Kebon Sirih No. 1, Jakarta Pusat</p>
+              <p className="text-[10px] text-muted">Jl. Ahmad Yani No. 10, Samarinda 75111</p>
             </div>
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">Pihak kedua (Penyewa)</p>
@@ -114,7 +114,7 @@ export function HandoverPrintClient() {
               <Cell label="Unit" value={car?.name || '—'} />
               <Cell label="Nomor polisi" value={car?.plate || '—'} />
               <Cell label="Tahun / warna" value={car ? `${car.year} · ${car.color}` : '—'} />
-              <Cell label="Jenis sewa" value={booking.rentalType} />
+              <Cell label="Layanan" value={booking.service || booking.rentalType} />
               <Cell label="Mulai" value={`${formatDate(booking.startDate)} ${booking.startTime}`} />
               <Cell label="Selesai" value={`${formatDate(booking.endDate)} ${booking.endTime}`} />
               <Cell label="Durasi" value={`${booking.days} hari`} />
@@ -122,7 +122,7 @@ export function HandoverPrintClient() {
               <Cell label="Penjemputan" value={booking.pickup} />
               <Cell label="Total biaya" value={formatIDR(booking.total)} />
               <Cell label="DP (30%)" value={formatIDR(booking.dpAmount)} />
-              <Cell label="Deposit" value={formatIDR(contract.deposit)} />
+              <Cell label="Deposit (terpisah)" value={formatIDR(contract.deposit)} />
             </div>
             {booking.notes && <p className="mt-2 text-[10px] text-muted">Catatan penyewa: {booking.notes}</p>}
           </section>
@@ -135,6 +135,8 @@ export function HandoverPrintClient() {
                 <Cell label="BBM" value={contract.fuelStart !== undefined ? `${contract.fuelStart}%` : '—'} />
                 <Cell label="Waktu serah" value={contract.checkedOutAt ? formatDateTime(contract.checkedOutAt) : '—'} />
                 <Cell label="Foto" value={`${contract.photosStart.length} berkas`} />
+                <Cell label="Selisih odometer" value={contract.odoStart !== undefined && contract.odoEnd !== undefined ? `${Math.max(0, contract.odoEnd - contract.odoStart).toLocaleString('id-ID')} km` : '—'} />
+                <Cell label="Selisih BBM" value={contract.fuelStart !== undefined && contract.fuelEnd !== undefined ? `${contract.fuelStart - contract.fuelEnd}%` : '—'} />
               </div>
               <ul className="mt-2 grid grid-cols-1 gap-1 text-[10px] sm:grid-cols-2">
                 {contract.checklistStart.map((item) => (
@@ -164,6 +166,13 @@ export function HandoverPrintClient() {
                 ))}
               </ul>
               {contract.photosEnd.length > 0 && <p className="mt-1.5 text-[9px] leading-relaxed text-muted">Foto: {contract.photosEnd.join(', ')}</p>}
+              {contract.photosStart.length > 0 && (
+                <div className="mt-2 border-t border-dashed border-line-soft pt-1.5">
+                  <p className="text-[8px] font-bold uppercase tracking-[.08em] text-muted">Dokumentasi terpisah</p>
+                  <p className="mt-0.5 text-[9px] leading-relaxed text-muted">Awal: {contract.photosStart.join(', ')}</p>
+                  <p className="text-[9px] leading-relaxed text-muted">Kembali: {contract.photosEnd.length > 0 ? contract.photosEnd.join(', ') : 'belum diunggah'}</p>
+                </div>
+              )}
             </div>
           </section>
 
@@ -184,7 +193,7 @@ export function HandoverPrintClient() {
               <p className="text-[10px] text-muted">Pihak pertama,</p>
               <div className="mt-10 border-t border-line pt-1">
                 <p className="text-[11px] font-bold text-ink">{session?.name || 'Admin Operasional'}</p>
-                <p className="text-[9px] text-muted">Suka Jalan RentCar</p>
+                <p className="text-[9px] text-muted">Suka Jalan</p>
               </div>
             </div>
             <div className="text-center">

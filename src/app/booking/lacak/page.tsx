@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { TrackClient } from './TrackClient';
 
-export const metadata = { title: 'Cek Status Booking · Suka Jalan RentCar' };
+export const metadata = { title: 'Cek Status Booking · Suka Jalan' };
 
 export default function TrackPage() {
   return (

@@ -1,9 +1,21 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
-  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
+  /* Exact colours measured on the reference pages */
   --color-brand-900: #0d47a1;
   --color-brand-800: #0f4aa6;
   --color-brand-700: #1565c0;
@@ -12,15 +24,16 @@
   --color-ink: #1f2d3d;
   --color-muted: #6b7b8c;
   --color-muted-soft: #b0bec5;
-  --color-line: #dfe8f2;
-  --color-line-soft: #eaf0f7;
+  --color-muted-gray: #6c757d;
+  --color-line: #dee2e6;
+  --color-line-soft: #e3e8f0;
   --color-surface: #f6f9fd;
   --color-surface-deep: #f5f8fc;
   --color-sky: #e3f2fd;
   --color-sky-soft: #edf6fe;
   --color-warning: #ffc107;
   --color-orange: #fb8c00;
-  --color-orange-strong: #f57c00;
+  --color-orange-strong: #ef6c00;
   --color-orange-soft: #fff3e0;
   --color-success: #43a047;
   --color-success-deep: #198754;
@@ -31,6 +44,29 @@
   --color-info: #0d6efd;
   --color-info-soft: #e7f1ff;
   --color-gold: #ffd54f;
+  --color-footer-text: #cfd8dc;
+  --color-footer-link: #b0bec5;
+  --color-footer-muted: #78909c;
+
+  /* Text sizes measured on the reference pages */
+  --text-2xs: 10px;
+  --text-xs2: 11px;
+  --text-xs3: 12px;
+  --text-sm2: 13px;
+  --text-base2: 14px;
+  --text-base3: 15px;
+  --text-body: 16px;
+  --text-lead: 17px;
+  --text-lead-lg: 18px;
+  --text-title: 20px;
+  --text-logo: 22px;
+  --text-h4: 24px;
+  --text-h2-sm: 28px;
+  --text-h3: 30px;
+  --text-h2-md: 32px;
+  --text-h2: 34px;
+  --text-banner: 36px;
+  --text-h1: 48px;
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -45,6 +81,11 @@
   --shadow-lift: 0 12px 40px 0 rgba(21, 101, 192, 0.15);
   --shadow-orange: 0 4px 12px 0 rgba(251, 140, 0, 0.3);
   --shadow-wa: 0 6px 18px 0 rgba(37, 211, 102, 0.4);
+
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1200px;
 }
 
 @layer base {
@@ -56,7 +97,7 @@
     background: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.55;
     overflow-x: hidden;
   }
@@ -66,8 +107,7 @@
   h4 {
     color: var(--color-ink);
     font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.22;
+    line-height: 1.2;
   }
   a {
     color: inherit;
@@ -104,16 +144,6 @@
   }
 }
 
-/* The capture measures the outer nav/footer box, so keep its padding at zero. */
-header > nav,
-footer {
-  padding-inline: 0 !important;
-}
-footer {
-  padding-top: 50px !important;
-  padding-bottom: 20px !important;
-}
-
 @utility container-narrow {
   width: 100%;
   max-width: 600px;
@@ -137,17 +167,30 @@ footer {
 }
 
 @utility gradient-hero {
-  background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #1565c0 100%);
+  background:
+    radial-gradient(circle at 46% 4%, transparent 0 208px, rgba(255, 255, 255, 0.05) 209px 210px, transparent 211px),
+    radial-gradient(circle at 108% 138%, rgba(255, 255, 255, 0.06) 0 280px, transparent 281px),
+    radial-gradient(circle at 88% 128%, rgba(255, 255, 255, 0.05) 0 150px, transparent 151px),
+    radial-gradient(ellipse 620px 520px at 92% 96%, rgba(66, 165, 245, 0.22) 0%, rgba(66, 165, 245, 0) 70%),
+    linear-gradient(110deg, #1a237e 0%, #103c97 48%, #1565c0 100%);
 }
 
 @utility gradient-banner {
-  background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+  background: linear-gradient(112deg, #0d47a1 0%, #1565c0 100%);
+}
+
+@utility cta-glow {
+  background:
+    radial-gradient(circle at 100% 6%, rgba(255, 255, 255, 0.09) 0 160px, transparent 161px),
+    radial-gradient(circle at 4% 116%, rgba(255, 255, 255, 0.07) 0 150px, transparent 151px),
+    linear-gradient(115deg, #0d47a1 0%, #1565c0 72%, #1976d2 100%);
 }
 
 @utility gradient-cta {
   background:
-    radial-gradient(ellipse 55% 120% at 88% 0%, rgba(100, 181, 246, 0.45) 0%, rgba(21, 101, 192, 0) 60%),
-    linear-gradient(115deg, #0d47a1 0%, #1565c0 70%, #1976d2 100%);
+    radial-gradient(ellipse 55% 130% at 90% 0%, rgba(100, 181, 246, 0.4) 0%, rgba(21, 101, 192, 0) 62%),
+    radial-gradient(ellipse 50% 120% at 4% 100%, rgba(13, 71, 161, 0.55) 0%, rgba(13, 71, 161, 0) 65%),
+    linear-gradient(115deg, #0d47a1 0%, #1565c0 72%, #1976d2 100%);
 }
 
 @utility focus-ring {
@@ -237,4 +280,30 @@ input[type="time"] {
     size: A4;
     margin: 12mm;
   }
+}
+
+
+/* Card elevations, written as plain CSS so the computed shadow matches the reference exactly */
+.sh-card {
+  box-shadow: 0 4px 16px 0 rgba(21, 101, 192, 0.08);
+}
+.sh-soft {
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+}
+.sh-lift {
+  box-shadow: 0 12px 40px 0 rgba(21, 101, 192, 0.15);
+}
+.sh-orange {
+  box-shadow: 0 4px 12px 0 rgba(251, 140, 0, 0.3);
+}
+.sh-wa {
+  box-shadow: 0 6px 18px 0 rgba(37, 211, 102, 0.4);
+}
+
+
+/* Keep native date/time controls from forcing a wider grid on small phones. */
+input[type='date'],
+input[type='time'] {
+  min-width: 0;
+  width: 100%;
 }
